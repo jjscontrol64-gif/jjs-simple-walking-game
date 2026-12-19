@@ -1,0 +1,68 @@
+import * as T from 'three'
+import {height,random,bank,streamWidth} from './world.js'
+import {breeze} from './terrain.js'
+
+// A single point batch for pollen, airborne petals, and glints on the water.
+export function air(scene,uniforms){
+  const rand=random(662),xyz=[],meta=[]
+  function add(x,y,s,kind){
+    xyz.push(x,y,-s)
+    meta.push(rand()*64,kind)
+  }
+  for(let i=0;i<380;i++){
+    const x=rand()*38-21,s=rand()*34-12
+    add(x,height(x,s)+.3+rand()*2,s,0)
+  }
+  for(let i=0;i<65;i++){
+    const x=rand()*6-9,s=rand()*6+1
+    add(x,height(x,s)+.32,s,1)
+  }
+  for(let i=0;i<170;i++){
+    const s=rand()*31-11,x=bank(s)+.28+rand()*(streamWidth(s)-.56)
+    add(x,-.4,s,2)
+  }
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+  geo.setAttribute('meta',new T.Float32BufferAttribute(meta,2))
+  const material=new T.ShaderMaterial({
+    uniforms,transparent:true,depthWrite:false,
+    vertexShader:breeze+`
+      uniform float pixels;
+      attribute vec2 meta;
+      varying float alpha,kind;
+      void main(){
+        vec3 p=position;
+        kind=meta.y;
+        float phase=time+meta.x;
+        float amount=gust(vec2(p.x,-p.z));
+        float size;
+        if(kind<.5){
+          alpha=pow(.5+.5*sin(phase*1.68),3.)*.8;
+          p.x+=.6*sin(phase*.87)+.3*cos(phase*.33);
+          p.y+=.31*sin(phase*1.25);
+          size=.03+.05*alpha;
+        }else if(kind<1.5){
+          alpha=amount*.91;
+          p.x-=amount*(.8+.7*sin(meta.x));
+          p.y+=amount*(.8+.5*sin(phase*4.));
+          size=.095;
+        }else{
+          alpha=pow(.5+.5*sin(phase*3.3),16.);
+          size=.18*alpha+.02;
+        }
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+        gl_PointSize=max(1.,pixels*size);
+      }`,
+    fragmentShader:`
+      varying float alpha,kind;
+      void main(){
+        vec2 d=abs(gl_PointCoord-.5);
+        if(kind>1.5 && min(d.x,d.y)>.078 && d.x+d.y>.28)discard;
+        if(kind<1.5 && d.x+d.y>.58) discard;
+        gl_FragColor=vec4(kind>1.5?vec3(.88,1.,1.):vec3(1.,.98,.72),alpha);
+      }`
+  })
+  const obj=new T.Points(geo,material)
+  obj.renderOrder=3
+  scene.add(obj)
+}

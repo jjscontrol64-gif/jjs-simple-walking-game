@@ -1,0 +1,100 @@
+import * as T from 'three'
+import {move,settings,clamp,height} from './world.js'
+import {terrain} from './terrain.js'
+import {garden} from './garden.js'
+import {traveler} from './traveler.js'
+import {ambience} from './audio.js'
+import {air} from './air.js'
+
+const canvas=document.querySelector('canvas')
+const status=document.querySelector('#status')
+const tip=document.querySelector('#tip')
+const stick=document.querySelector('#stick')
+const nub=document.querySelector('#nub')
+const keys=new Set(),p={x:0,s:0,face:1}
+let finger=null,dx=0,ds=0
+function stop(){
+  finger=null;dx=ds=0;keys.clear();stick.hidden=true
+}
+function controls(){
+  canvas.onpointerdown=e=>{
+    if(finger || e.button!==0 || !e.isPrimary)return
+    canvas.setPointerCapture(e.pointerId)
+    finger={id:e.pointerId,x:e.clientX,y:e.clientY}
+    stick.hidden=false
+    stick.style.left=finger.x+'px';stick.style.top=finger.y+'px'
+    nub.style.transform=''
+  }
+  canvas.onpointermove=e=>{
+    if(finger?.id!==e.pointerId)return
+    const x=e.clientX-finger.x,y=e.clientY-finger.y
+    const len=Math.hypot(x,y),k=26/Math.max(26,len)
+    nub.style.transform='translate('+x*k+'px,'+y*k+'px)'
+    dx=len>9?x:0;ds=len>9?-y:0
+  }
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+    if(finger?.id===e.pointerId){finger=null;dx=ds=0;stick.hidden=true}
+  }
+  window.onkeydown=e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+    if(/^(Key[WASD]|Arrow(Left|Right|Down|Up))$/.test(e.code)){
+      e.preventDefault();keys.add(e.code)
+    }
+  }
+  window.onkeyup=e=>keys.delete(e.code)
+  for(const event of ['blur','pagehide','orientationchange'])window.addEventListener(event,stop)
+  document.addEventListener('visibilitychange',stop)
+}
+const held=(a,b)=>Number(keys.has(a)||keys.has(b))
+async function run(){
+  const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false})
+  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,110)
+  const uniforms={time:{value:0},player:{value:new T.Vector2()},pixels:{value:1}}
+  const audio=ambience(document.querySelector('#sound'))
+  if(location.hash==='#debug')window.readTraveler=()=>({...p})
+  const drawPerson=await traveler(scene,uniforms)
+  const showTerrain=terrain(scene,uniforms.time)
+  garden(scene,uniforms)
+  air(scene,uniforms)
+  controls()
+  const angle=settings.angle*Math.PI/180
+  camera.rotation.x=-angle
+  function resize(){
+    stop()
+    const w=canvas.clientWidth,h=canvas.clientHeight
+    const scale=Math.min(devicePixelRatio,1.75,Math.sqrt(1900000/(w*h)))
+    renderer.setSize(Math.round(w*scale),Math.round(h*scale),false)
+    const vh=settings.viewHeight
+    uniforms.pixels.value=canvas.height/vh
+    camera.top=vh*.733;camera.bottom=camera.top-vh
+    camera.right=vh*w/h/2;camera.left=-camera.right
+    camera.updateProjectionMatrix()
+  }
+  resize();window.addEventListener('resize',resize)
+  let last=performance.now(),dist=0,camY=height(0,0)
+  function frame(now){
+    const dt=clamp((now-last)*.001,0,.065)
+    last=now
+    const x=finger?dx:held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
+    const s=finger?ds:held('ArrowUp','KeyW')-held('ArrowDown','KeyS')
+    const walked=move(p,x,s,dt)
+    if(x||s)p.face=Math.abs(x)>Math.abs(s)?(x>0?3:2):(s>0?1:0)
+    if(walked)tip.style.opacity=0
+    const step=Math.floor((dist+walked)/settings.step)!==Math.floor(dist/settings.step)
+    dist+=walked
+    uniforms.time.value+=dt;uniforms.player.value.set(p.x,p.s)
+    drawPerson(p,dist,walked>0)
+    audio(p,uniforms.time.value,step)
+    camY+=(height(p.x,p.s)-camY)*(1-Math.exp(-dt*6))
+    camera.position.set(p.x,camY+Math.sin(angle)*42,-p.s+Math.cos(angle)*42)
+    showTerrain(p.s,camera)
+    renderer.render(scene,camera)
+    status.hidden=true
+    requestAnimationFrame(frame)
+  }
+  frame(last)
+}
+run().catch(err=>{
+  console.error(err)
+  status.textContent='초원을 열 수 없어요. WebGL 2를 지원하는 브라우저에서 새로고침해 주세요.'
+})
