@@ -9,7 +9,8 @@ export const looks=[
   {name:'자연광',sun:[.42,1.12,.29,1],focus:[2.7,11,.36],grade:[1.035,1.04,.12,.07],air:[.09,.12,.09]},
   {name:'시네마틱',sun:[1,2.25,.53,1.08],focus:[1.65,10,.62],grade:[1.14,.96,.26,.24],air:[.46,.19,.31]},
   {name:'동화풍',sun:[.52,1.30,.32,.92],focus:[1.9,10,.50],grade:[.94,.92,.48,.09],air:[.16,.24,.11]},
-  {name:'디오라마',sun:[.76,1.0,.60,1.38],focus:[.85,7.6,.93],grade:[1.13,1.14,.16,.12],air:[.03,.08,.23]}
+  {name:'디오라마',sun:[.76,1.0,.60,1.38],focus:[.85,7.6,.93],grade:[1.13,1.14,.16,.12],air:[.03,.08,.23]},
+  {name:'살구빛 오후',sun:[1,2.25,.50,1.08],focus:[1.65,10,.62],grade:[1.085,.97,.46,.22],air:[.46,.25,.22]}
 ]
 
 const vertexShader=`
@@ -90,6 +91,14 @@ const compose=`
     }else if(style==4.){
       c*=vec3(1.03,1.02,.98);
       c.b+=.05*(1.-luma);
+    }else if(style==5.){
+      // Cool shade and clear water under peach light. Keep the near plane crisp.
+      float shade=1.-smoothstep(.15,.63,luma);
+      float light=smoothstep(.36,.85,luma);
+      c=c*vec3(1.04,.96,.92)+vec3(.028,.012,.02);
+      c+=shade*vec3(.005,.015,.102)+light*vec3(.067,.009,.048);
+      warm=vec3(1.,.705,.50);
+      haze=vec3(1.,.785,.775);
     }else{
       c*=vec3(.99,1.025,1.04);
       c+=vec3(.01,.015,.018);
@@ -101,6 +110,11 @@ const compose=`
     c=mix(c,haze,air.y*farMist);
     // Screen blend keeps bright flowers and water sparkles from clipping.
     vec3 glow=warm*(beam+sun*grade.w)+blur.a*grade.z*mix(warm,blur.rgb,.55);
+    if(style==5.){
+      // Tint the halo around bright petals and glints, preserving their white cores.
+      float halo=blur.a*(1.-smoothstep(.48,.96,luma));
+      glow+=vec3(.26,.085,.14)*halo;
+    }
     c+=max(vec3(0.),1.-c)*glow;
     float edge=smoothstep(.25,.72,length(v-vec2(.5,.51)));
     gl_FragColor=vec4(c*(1.-air.z*edge),1.);

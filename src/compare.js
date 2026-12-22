@@ -9,6 +9,7 @@ export function compare(view){
   const name=document.querySelector('#look-name')
   const rate=document.querySelector('#fps')
   const buttons=[]
+  const labels=['원본','A','B','C','D','B+C']
   let current=-1,start=0,frames=0
 
   function select(i){
@@ -21,12 +22,11 @@ export function compare(view){
     start=frames=0
     rate.textContent='– FPS'
   }
-  for(const i of [1,2,3,4,0]){
+  for(const i of [1,2,3,4,5,0]){
     const b=document.createElement('button')
-    const letter=' ABCD'[i]
     b.type='button'
-    b.textContent=i?letter:'원본'
-    b.title=(i?letter+' · ':'')+looks[i].name+' ('+i+')'
+    b.textContent=labels[i]
+    b.title=(i?labels[i]+' · ':'')+looks[i].name+' ('+i+')'
     b.setAttribute('aria-label',b.title)
     b.setAttribute('aria-keyshortcuts',String(i))
     // Non-primary touches need not fire a click while the joystick is held.
@@ -44,11 +44,15 @@ export function compare(view){
   }
   window.addEventListener('keydown',e=>{
     if(e.altKey||e.metaKey||e.ctrlKey||e.repeat)return
-    if(/^([0-4])$/.test(e.key))select(Number(e.key))
+    // With Num Lock off, the middle keypad key reports Clear.
+    const key=e.code==='Numpad5' && e.key==='Clear'?'5':e.key
+    if(/^[0-5]$/.test(key))select(Number(key))
     if(e.code==='KeyH')fold.click()
   })
   document.addEventListener('visibilitychange',()=>{start=frames=0})
-  select(2)
+  const startLook=()=>select(location.hash==='#bc'?5:2)
+  window.addEventListener('hashchange',startLook)
+  startLook()
   panel.hidden=false
   return now=>{
     if(!start){start=now;return}
