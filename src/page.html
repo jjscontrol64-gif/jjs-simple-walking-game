@@ -10,36 +10,12 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#354e3a;color:#fffde8;font-family:system-ui,"Malgun Gothic",sans-serif;overscroll-behavior:none;user-select:none;touch-action:none;overflow:hidden}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-#light{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% -15%,#ffe5a750,transparent 54%),radial-gradient(ellipse at 50% 44%,transparent 48%,#071d2038 88%,#0b1d2c77 112%)}
 #sound,#tip{display:flex;align-items:center;justify-content:center;color:inherit;background:#1a302cd4;box-shadow:0 3px 14px #14261b38,inset 0 1px #ffffff20;border:1px solid #fff6cf70;border-radius:40px}
 #sound{position:fixed;top:calc(18px + env(safe-area-inset-top));right:calc(18px + env(safe-area-inset-right));width:46px;height:46px;cursor:pointer}
 #sound:hover{background:#172e27}
-#compare{position:fixed;top:calc(18px + env(safe-area-inset-top));left:calc(18px + env(safe-area-inset-left));font-size:13px;pointer-events:none}
-#bar,#details{display:flex;align-items:center;width:fit-content;background:#102920db;border:1px solid #fff9d657;box-shadow:0 3px 14px #10261f33;border-radius:32px}
-#bar{pointer-events:auto;padding:3px}
-#looks{display:flex;gap:2px}
-#bar button{font:inherit;font-weight:700;cursor:pointer;padding:0;border:0;border-radius:24px;width:40px;height:38px;background:none;color:#fffbe9;touch-action:none}
-#looks button:last-child{width:50px;font-size:12px}
-#looks button[aria-keyshortcuts="5"]{width:48px}
-#looks button:hover,#fold:hover{background:#ffffff24}
-#looks button[aria-pressed=true]{background:#ffe6a4;color:#293923;box-shadow:inset 0 1px 2px #fff9}
-#bar #fold{display:grid;place-items:center;width:38px}
-#fold[aria-expanded=true]{margin-right:3px}
-#fold svg{width:19px;height:19px}
-#details{margin:6px 0 0 3px;padding:4px 11px;font-weight:600;font-size:12px;gap:10px;box-shadow:none}
-#fps{padding-left:10px;border-left:1px solid #fff5;color:#ece8cf;font:500 11px/1.2 system-ui;font-variant-numeric:tabular-nums}
 button:focus-visible{outline:2px solid white;outline-offset:2px}
 @media(max-width:410px),(max-height:480px){
- #compare{left:calc(7px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top))}
- #bar button,#bar #fold{width:34px;height:36px}
- #looks button:last-child{width:43px}
- #looks button[aria-keyshortcuts="5"]{width:44px}
  #sound{right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top))}
-}
-@media(max-width:345px){
- #looks{gap:1px}
- #bar button,#bar #fold{width:31px}
- #looks button:last-child,#looks button[aria-keyshortcuts="5"]{width:40px}
 }
 #sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -52,16 +28,6 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 </head>
 <body>
 <canvas aria-label="바람이 지나는 풀밭. 화면을 드래그하거나 방향키 또는 WASD로 걸어요."></canvas>
-<div id="light"></div>
-<div id="compare" hidden>
-  <div id="bar">
-    <button id="fold" aria-label="비교 접기 (H)" aria-controls="looks details" aria-expanded="true" title="비교 접기 (H)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h5m4 0h9"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
-    </button>
-    <div id="looks" role="group" aria-label="화면 비교 · 숫자 1~5, 원본 0"></div>
-  </div>
-  <div id="details"><span id="look-name" aria-live="polite"></span><span id="fps"></span></div>
-</div>
 <button id="sound" aria-label="소리 켜기" aria-pressed="false" title="소리 켜기">
 <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
 </button>

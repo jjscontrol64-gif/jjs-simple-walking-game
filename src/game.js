@@ -5,8 +5,8 @@ import {garden} from './garden.js'
 import {traveler} from './traveler.js'
 import {ambience} from './audio.js'
 import {air} from './air.js'
-import {meadowRenderer} from './looks.js'
-import {compare} from './compare.js'
+import {meadowRenderer} from './lighting.js'
+import {originalRenderer} from './original.js'
 import {windAt,travelerWind} from './wind.js'
 
 const canvas=document.querySelector('canvas')
@@ -61,8 +61,8 @@ async function run(){
   const showTerrain=terrain(scene,uniforms)
   garden(scene,uniforms)
   air(scene,uniforms)
-  const view=meadowRenderer(renderer,scene,camera,uniforms)
-  const measure=compare(view)
+  const createView=ORIGINAL_VIEW ? originalRenderer : meadowRenderer
+  const view=createView(renderer,scene,camera,uniforms)
   controls()
   const angle=settings.angle*Math.PI/180
   const distance=42
@@ -101,7 +101,6 @@ async function run(){
     camera.position.set(p.x,camY+Math.sin(angle)*distance,-p.s+Math.cos(angle)*distance)
     showTerrain(p.s,camera)
     view.render(distance+(camY-ground)*Math.sin(angle),camY)
-    measure(now)
     status.hidden=true
     requestAnimationFrame(frame)
   }
