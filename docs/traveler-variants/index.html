@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>여행자 시안 비교 · 바람이 지나는 풀밭</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f2e9;color:#203f34;font-family:"Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+main{max-width:1280px;margin:auto;padding:34px}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(24px,3vw,32px);margin:4px 0;letter-spacing:-.05em}
+small{color:#747660;font-size:13px;font-weight:700;letter-spacing:.05em}
+nav{gap:4px;background:#e8e6db;border-radius:30px;padding:4px}
+button{font:inherit;font-size:14px;font-weight:bold;border:0;cursor:pointer;color:inherit;background:transparent;border-radius:25px;padding:10px 18px}
+button:hover{background:#dfdfcf}
+button[aria-pressed=true]{background:#234838;color:white}
+section{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:24px}
+article{background:#fffdf7;border-radius:16px;overflow:hidden;cursor:zoom-in;box-shadow:0 1px 3px #493d281c}
+.row{padding:15px 18px;gap:4px}
+h2{display:flex;align-items:center;gap:10px;font-size:18px;letter-spacing:-.04em;margin:0}
+b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e9ecdc;font:700 17px Georgia,serif}
+.size{font:14px ui-monospace,monospace;color:#797762}
+.portrait,.art{display:grid;place-items:center;height:216px;background:radial-gradient(ellipse closest-side at 50% 87%,#eae3d2,transparent 92%)}
+.art{height:300px;cursor:zoom-in}
+.art img{width:min(96%,280px);image-rendering:auto}
+.label{text-align:center;font-size:12px;font-weight:700;letter-spacing:.08em;color:#787865;padding-top:8px}
+img{image-rendering:pixelated;display:block}
+.portrait img{width:min(100%,192px)}
+.scene{height:214px;position:relative;overflow:hidden}
+.world{position:absolute;top:50%;left:50%;width:432px;height:864px;transform:translate(-50%,-67.13%);background:var(--land) center/cover}
+.world img{position:absolute;width:120px;left:156px;top:519px;filter:url(#tint)}
+footer{font-size:14px;color:#5b6458;padding:20px 0 0}
+footer button{border:1px solid #929984}
+dialog{padding:0;border:0;background:#fffdf7;color:inherit;border-radius:16px;width:min(94vw,432px);overflow:auto;max-height:96dvh}
+dialog::backdrop{background:#10221dc7}
+dialog .scene{height:min(70dvh,864px)}
+dialog .world{transform:translate(-50%,-50%);top:50%}
+dialog nav{justify-content:center;border-radius:0;gap:1px}
+dialog button{padding:10px 13px}
+dialog .scene.short .world{transform:translate(-50%,-67.13%)}
+article:focus-visible,button:focus-visible{outline:3px solid #cf7134;outline-offset:2px}
+@media(max-width:990px){
+main{padding:20px}section{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+main{padding:14px}section{gap:9px;margin-top:14px}.row{padding:9px;gap:5px}
+h2{font-size:14px;gap:5px}b{width:22px;height:22px;font-size:14px}.size{font-size:11px}
+.portrait,.art{height:45vw;max-height:250px}.portrait img{width:min(100%,45vw,192px)}.scene{height:158px}
+button{padding:8px 13px}footer{font-size:12px}
+}
+</style>
+<svg width="0" height="0" style="position:absolute"><filter id="tint" color-interpolation-filters="sRGB"><feColorMatrix type="matrix"/></filter></svg>
+<main>
+<header>
+<div><small>바람이 지나는 풀밭　 /　 정면 대기 자세</small><h1>여행자 시안 비교</h1></div>
+<nav aria-label="배경 선택"><button>갈림길</button><button>나무 그늘</button><button>개울가</button></nav>
+</header>
+<section></section>
+<footer class="row"><span>원화는 눌러서 확대하고, 도트는 눌러서 같은 자리에서 비교할 수 있어요.</span><a href="a64/index.html" style="color:inherit">A안 64×64 대기 동작 보기</a><button id="original">기존 캐릭터 보기</button></footer>
+</main>
+<dialog aria-label="한 자리에서 비교">
+<div class="row"><h2></h2><button id="close">닫기 ×</button></div>
+<div class="scene"><div class="world"><img alt=""></div></div>
+<nav aria-label="캐릭터 선택"></nav>
+</dialog>
+<script>
+const designs=[
+ ['A','귀여운 SD',48],['B','정통 JRPG',64],['C','동화풍 SD',64],['D','픽셀 일러스트',96],['기존','여행자',48]
+]
+const dialog=document.querySelector('dialog')
+const file=i=>i===4?'../../traveler_front_48_no_mouth.png':designs[i][0]+'.png'
+const title=i=>designs[i][0]+'　'+designs[i][1]+'　'+designs[i][2]+'×'+designs[i][2]
+let active=0
+function choose(i){
+ active=i
+ dialog.querySelector('h2').textContent=title(i)
+ dialog.querySelector('img').src=file(i)
+ dialog.querySelectorAll('nav button').forEach((btn,j)=>btn.setAttribute('aria-pressed',i===j))
+ if(!dialog.open)dialog.showModal()
+}
+function fit(){dialog.querySelector('.scene').classList.toggle('short',innerHeight*.70<480)}
+fit()
+window.addEventListener('resize',fit)
+designs.forEach(([letter,name,n],i)=>{
+ const button=document.createElement('button')
+ button.textContent=letter
+ button.onclick=()=>choose(i)
+ dialog.querySelector('nav').append(button)
+ if(i===4)return
+ const card=document.createElement('article')
+ card.innerHTML='<div class="row"><h2><b>'+letter+'</b>'+name+'</h2><span class="size">'+n+'×'+n+'</span></div>'+
+ '<a class="art" href="art/'+file(i)+'" target="_blank" rel="noopener"><img alt="'+name+' 원화 확대" src="art/'+file(i)+'"></a>'+
+ '<div class="test" role="button" tabindex="0" aria-label="'+title(i)+' 비교"><div class="label">게임용 도트</div>'+
+ '<div class="portrait"><img alt="'+name+'" src="'+file(i)+'"></div>'+
+ '<div class="scene"><div class="world"><img alt="" src="'+file(i)+'"></div></div></div>'
+ const test=card.querySelector('.test')
+ test.onclick=()=>choose(i)
+ test.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();choose(i)}}
+ card.querySelector('.row').onclick=()=>choose(i)
+ document.querySelector('section').append(card)
+})
+const places=document.querySelectorAll('header button')
+places.forEach((button,i)=>button.onclick=()=>{
+ places.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+ document.body.style.setProperty('--land','url('+['path','oak','brook'][i]+'.webp)')
+ const t=i===1?.81:1
+ document.querySelector('feColorMatrix').setAttribute('values',[t,0,0,0,0, 0,t,0,0,0, 0,0,.6+.4*t,0,0, 0,0,0,1,0].join(' '))
+})
+places[0].click()
+document.querySelector('#original').onclick=()=>choose(4)
+document.querySelector('#close').onclick=()=>dialog.close()
+dialog.onkeydown=e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')choose((active+(e.key==='ArrowLeft'?4:1))%5)
+}
+</script>
+</html>

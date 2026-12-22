@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {makeAtlas} from './art.js'
-import {breeze} from './terrain.js'
+import {mist} from './terrain.js'
+import {windGLSL} from './wind.js'
 import {bank,streamWidth,riverDistance,pathDistance,height,random,clamp,shade,tree,west,bounds} from './world.js'
 
 export function garden(scene,uniforms){
@@ -18,7 +19,7 @@ export function garden(scene,uniforms){
     add(24,x,s,w*.375,0,1,.03,shadows)
   }
   function bush(x,s,size) {
-    add(rand()<.45?3:4,x,s,size)
+    add(rand()<.45?3:4,x,s,size,.065)
     shadow(x,s,size*1.9)
   }
   function stone(x,s,size){
@@ -107,20 +108,26 @@ export function garden(scene,uniforms){
     attr('props',4,o=>[o.w*o.flip,o.h,o.sway,o.tint])
     const mat=new T.ShaderMaterial({
       uniforms:{...uniforms,atlas:{value:atlas}},
-      transparent:layer!==0,depthWrite:layer===0,
+      transparent:layer!==0,depthWrite:layer!==1,
       side:T.DoubleSide,forceSinglePass:true,
       defines:{LAYER:layer},
-      vertexShader:breeze+`
+      vertexShader:windGLSL+`
       uniform vec2 player;
       attribute vec3 root;
       attribute vec4 picture,props;
       varying vec2 tex;
+      varying float key;
       varying float tint,depth,opacity;
       void main(){
         vec2 p=root.xz*vec2(1.,-1.);
         vec4 pt=modelViewMatrix*vec4(root,1.);
-        float g=gust(p);
-        float sway=props.z*(.12*sin(time*2.+p.x*2.+p.y*3.)-.58*g);
+        #if LAYER == 2
+          float g=gust(p,.32);
+        #else
+          float g=gust(p,props.z<.1?.20:(props.z>1.?.12:.04));
+        #endif
+        float flutter=sin(time*5.8+p.x*3.+p.y*1.7);
+        float sway=props.z*(.07*sin(time*2.+p.x*2.+p.y*3.)-(.54+.09*flutter)*g);
         float nearFoot=1.-smoothstep(.26,.87,distance(player,p));
         pt.x+=position.x*props.x+uv.y*uv.y*props.y*sway;
         opacity=1.;
@@ -133,27 +140,39 @@ export function garden(scene,uniforms){
             shrink*=1.-.55*nearFoot;
           #endif
           pt.y+=props.y*uv.y*(1.-.18*abs(sway))*shrink;
+          // Tilt the flower head with its stem instead of shearing the petals.
+          if(props.z>1.)pt.y-=position.x*props.x*sway*.7;
           #if LAYER == 2
             opacity=1.-.82*smoothstep(.0,.5,player.y-p.y)*(1.-smoothstep(1.5,2.8,abs(player.x-p.x)))
               *(1.-smoothstep(7.,10.,player.y-p.y));
           #endif
         #endif
         depth=-pt.z;
+        key=uv.y*.82-position.x*sign(props.x)*.5;
         tint=props.w+g*.095*props.z;
         tex=picture.xy+vec2(uv.x,1.-uv.y)*picture.zw;
         gl_Position=projectionMatrix*pt;
       }`,
-      fragmentShader:breeze+`
+      fragmentShader:mist+`
       uniform sampler2D atlas;
+      uniform vec4 sun;
+      varying float key;
       varying vec2 tex;
       varying float tint,depth,opacity;
       void main(){
         vec4 c=texture2D(atlas,tex);
         if(c.a<.04)discard;
-        gl_FragColor=vec4(mist(c.rgb*vec3(tint,tint,.45+.55*tint),depth),c.a*opacity);
+        vec3 rgb=c.rgb*vec3(tint,tint,.45+.55*tint);
+        #if LAYER != 1
+          float top=smoothstep(.18,.83,key);
+          rgb*=1.+sun.x*mix(vec3(-.20,-.14,-.04),vec3(.22,.14,.04),top);
+        #endif
+        gl_FragColor=vec4(mist(rgb,depth),c.a*opacity);
       }`
     })
     const obj=new T.Mesh(meshGeo,mat)
+    // Only the DOF pass needs canopy depth. Preserve original particle visibility.
+    if(layer===2)obj.onBeforeRender=()=>{mat.depthWrite=uniforms.sun.value.x>0}
     obj.frustumCulled=false;obj.renderOrder=layer
     scene.add(obj)
   }

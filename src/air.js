@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {height,random,bank,streamWidth} from './world.js'
-import {breeze} from './terrain.js'
+import {windGLSL} from './wind.js'
 
 // A single point batch for pollen, airborne petals, and glints on the water.
 export function air(scene,uniforms){
@@ -17,6 +17,11 @@ export function air(scene,uniforms){
     const x=rand()*6-9,s=rand()*6+1
     add(x,height(x,s)+.32,s,1)
   }
+  // Smaller drifts catch the same wave between the stream and the fork.
+  for(let i=0;i<44;i++){
+    const s=rand()*8-2,x=rand()*(bank(s)+1)-1
+    add(x,height(x,s)+.24,s,1)
+  }
   for(let i=0;i<170;i++){
     const s=rand()*31-11,x=bank(s)+.28+rand()*(streamWidth(s)-.56)
     add(x,-.4,s,2)
@@ -26,7 +31,7 @@ export function air(scene,uniforms){
   geo.setAttribute('meta',new T.Float32BufferAttribute(meta,2))
   const material=new T.ShaderMaterial({
     uniforms,transparent:true,depthWrite:false,
-    vertexShader:breeze+`
+    vertexShader:windGLSL+`
       uniform float pixels;
       attribute vec2 meta;
       varying float alpha,kind;
@@ -34,20 +39,25 @@ export function air(scene,uniforms){
         vec3 p=position;
         kind=meta.y;
         float phase=time+meta.x;
-        float amount=gust(vec2(p.x,-p.z));
+        float age=windAge(vec2(p.x,-p.z),0.);
+        float amount=windEnvelope(age);
         float size;
         if(kind<.5){
           alpha=pow(.5+.5*sin(phase*1.68),3.)*.8;
           p.x+=.6*sin(phase*.87)+.3*cos(phase*.33);
-          p.y+=.31*sin(phase*1.25);
+          p.y+=.31*sin(phase*1.25)+.18*amount;
+          p.x-=.55*amount;
           size=.03+.05*alpha;
         }else if(kind<1.5){
           alpha=amount*.91;
-          p.x-=amount*(.8+.7*sin(meta.x));
-          p.y+=amount*(.8+.5*sin(phase*4.));
-          size=.095;
+          // Keep drifting downwind through the fade, reset only while invisible.
+          float progress=windProgress(age);
+          p.x-=progress*(2.2+1.3*sin(meta.x));
+          p.y+=amount*(.85+.38*sin(phase*4.));
+          p.z+=progress*.45;
+          size=.08+.05*abs(sin(phase*3.));
         }else{
-          alpha=pow(.5+.5*sin(phase*3.3),16.);
+          alpha=pow(.5+.5*sin(phase*3.3),16.-amount*11.);
           size=.18*alpha+.02;
         }
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);

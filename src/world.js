@@ -1,5 +1,5 @@
 // x is east, s is north. World distances are in metres.
-export const settings = { speed: 1.8, angle: 35, viewHeight: 14.4, windPeriod: 10, step: .46, bankMargin: .44 }
+export const settings = { speed: 2.1, angle: 35, viewHeight: 14.4, windPeriod: 10, step: .46, bankMargin: .44 }
 export const tree = { x: 0, s: 9, radius: .74 }
 export const clamp = (x, lo=0, hi=1) => Math.max(lo, Math.min(hi,x))
 export const mix = (a,b,t) => a+(b-a)*t

@@ -1,0 +1,102 @@
+{
+  "image": "idle-front.png",
+  "width": 64,
+  "height": 64,
+  "columns": 14,
+  "anchor": {
+    "x": 32,
+    "y": 60
+  },
+  "loop": true,
+  "durationMs": 5400,
+  "sequence": [
+    {
+      "frame": 0,
+      "durationMs": 560
+    },
+    {
+      "frame": 1,
+      "durationMs": 240
+    },
+    {
+      "frame": 2,
+      "durationMs": 230
+    },
+    {
+      "frame": 3,
+      "durationMs": 320
+    },
+    {
+      "frame": 2,
+      "durationMs": 160
+    },
+    {
+      "frame": 4,
+      "durationMs": 60
+    },
+    {
+      "frame": 5,
+      "durationMs": 100
+    },
+    {
+      "frame": 4,
+      "durationMs": 60
+    },
+    {
+      "frame": 2,
+      "durationMs": 420
+    },
+    {
+      "frame": 13,
+      "durationMs": 180
+    },
+    {
+      "frame": 0,
+      "durationMs": 650
+    },
+    {
+      "frame": 6,
+      "durationMs": 160
+    },
+    {
+      "frame": 7,
+      "durationMs": 170
+    },
+    {
+      "frame": 8,
+      "durationMs": 150
+    },
+    {
+      "frame": 9,
+      "durationMs": 190
+    },
+    {
+      "frame": 10,
+      "durationMs": 130
+    },
+    {
+      "frame": 11,
+      "durationMs": 200
+    },
+    {
+      "frame": 12,
+      "durationMs": 200
+    },
+    {
+      "frame": 3,
+      "durationMs": 210
+    },
+    {
+      "frame": 2,
+      "durationMs": 350
+    },
+    {
+      "frame": 13,
+      "durationMs": 200
+    },
+    {
+      "frame": 0,
+      "durationMs": 460
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import {clamp,bank,pathDistance} from './world.js'
 
 // Local filtered noise, shared by the wind, running water and short footsteps.
 export function ambience(button) {
-  let ctx,buffer,water,wind,active=false
+  let ctx,buffer,water,wind,rustle,active=false
   function layer(frequency,loop){
     const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),vol=ctx.createGain()
     source.buffer=buffer;source.loop=loop
@@ -20,7 +20,7 @@ export function ambience(button) {
         buffer=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate)
         const data=buffer.getChannelData(0)
         for(let i=0;i<data.length;i++)data[i]=2*Math.random()-1
-        water=layer(1900,true);wind=layer(310,true)
+        water=layer(1900,true);wind=layer(310,true);rustle=layer(940,true)
       }
       active=!active
       if(active)await ctx.resume()
@@ -38,10 +38,11 @@ export function ambience(button) {
     if(document.hidden)ctx.suspend()
     else ctx.resume()
   })
-  return (p,t,step)=>{
+  return (p,t,step,amount)=>{
     if(!active||!water)return
     const now=ctx.currentTime
-    wind.setTargetAtTime(.066+.027*Math.sin(t*.68),now,.35)
+    wind.setTargetAtTime(.042+.074*amount,now,.10)
+    rustle.setTargetAtTime(.033*amount*amount,now,.18)
     water.setTargetAtTime(.105*clamp(1-(bank(p.s)-p.x)/6)**2*(1+.12*Math.sin(t*4.1)),now,.21)
     if(step){
       const onPath=pathDistance(p.x,p.s)<.85

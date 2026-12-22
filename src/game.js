@@ -5,6 +5,9 @@ import {garden} from './garden.js'
 import {traveler} from './traveler.js'
 import {ambience} from './audio.js'
 import {air} from './air.js'
+import {meadowRenderer} from './looks.js'
+import {compare} from './compare.js'
+import {windAt,travelerWind} from './wind.js'
 
 const canvas=document.querySelector('canvas')
 const status=document.querySelector('#status')
@@ -49,15 +52,20 @@ const held=(a,b)=>Number(keys.has(a)||keys.has(b))
 async function run(){
   const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false})
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,110)
-  const uniforms={time:{value:0},player:{value:new T.Vector2()},pixels:{value:1}}
+  const uniforms={time:{value:0},player:{value:new T.Vector2()},pixels:{value:1},sun:{value:new T.Vector4()},
+    windPose:{value:new T.Vector3()}}
+  const respond=travelerWind()
   const audio=ambience(document.querySelector('#sound'))
   if(location.hash==='#debug')window.readTraveler=()=>({...p})
   const drawPerson=await traveler(scene,uniforms)
-  const showTerrain=terrain(scene,uniforms.time)
+  const showTerrain=terrain(scene,uniforms)
   garden(scene,uniforms)
   air(scene,uniforms)
+  const view=meadowRenderer(renderer,scene,camera,uniforms)
+  const measure=compare(view)
   controls()
   const angle=settings.angle*Math.PI/180
+  const distance=42
   camera.rotation.x=-angle
   function resize(){
     stop()
@@ -69,6 +77,7 @@ async function run(){
     camera.top=vh*.733;camera.bottom=camera.top-vh
     camera.right=vh*w/h/2;camera.left=-camera.right
     camera.updateProjectionMatrix()
+    view.resize(canvas.width,canvas.height)
   }
   resize();window.addEventListener('resize',resize)
   let last=performance.now(),dist=0,camY=height(0,0)
@@ -83,12 +92,16 @@ async function run(){
     const step=Math.floor((dist+walked)/settings.step)!==Math.floor(dist/settings.step)
     dist+=walked
     uniforms.time.value+=dt;uniforms.player.value.set(p.x,p.s)
+    const wind=windAt(p.x,p.s,uniforms.time.value)
+    uniforms.windPose.value.fromArray(respond(wind,dt))
     drawPerson(p,dist,walked>0)
-    audio(p,uniforms.time.value,step)
-    camY+=(height(p.x,p.s)-camY)*(1-Math.exp(-dt*6))
-    camera.position.set(p.x,camY+Math.sin(angle)*42,-p.s+Math.cos(angle)*42)
+    audio(p,uniforms.time.value,step,wind)
+    const ground=height(p.x,p.s)
+    camY+=(ground-camY)*(1-Math.exp(-dt*6))
+    camera.position.set(p.x,camY+Math.sin(angle)*distance,-p.s+Math.cos(angle)*distance)
     showTerrain(p.s,camera)
-    renderer.render(scene,camera)
+    view.render(distance+(camY-ground)*Math.sin(angle),camY)
+    measure(now)
     status.hidden=true
     requestAnimationFrame(frame)
   }

@@ -1,0 +1,63 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {windAt,travelerWind} from '../src/wind.js'
+import {bank,settings} from '../src/world.js'
+import {windColumn} from '../src/traveler-wind.js'
+import {frameSize,rows,travelerFrame} from '../src/traveler-animation.js'
+
+test('each wave crosses the brook, fork and flowers in order, with a calm interval',()=>{
+  let last=-1
+  for(const [x,s] of [[bank(4),4],[0,0],[-6,4]]){
+    let first,peak=0,calm=0
+    for(let t=0;t<settings.windPeriod;t+=.05){
+      const amount=windAt(x,s,t)
+      assert.ok(amount>=0 && amount<=1)
+      assert.ok(Math.abs(windAt(x,s,t+settings.windPeriod)-amount)<1e-8)
+      if(amount>.5)first??=t
+      if(!amount)calm+=.05
+      peak=Math.max(peak,amount)
+    }
+    assert.ok(first>last && peak>.99 && calm>5)
+    last=first
+  }
+})
+
+test('tuft, hair and cape respond in order and settle at different frame rates',()=>{
+  for(const fps of [16,30,60,120]){
+    const respond=travelerWind()
+    const peaks=[0,0,0]
+    let pose
+    for(let i=0;i<7*fps;i++){
+      pose=respond(windAt(0,0,i/fps),1/fps)
+      pose.forEach((level,j)=>{if(level===3 && !peaks[j])peaks[j]=i})
+    }
+    assert.ok(peaks[0]>0 && peaks[0]<peaks[1] && peaks[1]<peaks[2])
+    assert.deepEqual(pose,[0,0,0])
+  }
+})
+
+test('the wind reaches the traveler walking either with or against it',()=>{
+  for(const direction of [-1,1]){
+    const respond=travelerWind()
+    let peak=0
+    // Cross the fork at the crest. Walking west prolongs the gust.
+    for(let i=0;i<90;i++){
+      const time=2+i/30
+      const x=direction*settings.speed*(time-3.15)
+      const pose=respond(windAt(x,0,time),1/30)
+      peak=Math.max(peak,pose[2])
+    }
+    assert.equal(peak,3)
+  }
+})
+
+test('each wind level has four directions, independent blinks and a full stride',()=>{
+  const png=readFileSync(new URL('../assets/traveler-wind.png',import.meta.url))
+  assert.equal(png.readUInt32BE(16),14*frameSize)
+  assert.equal(png.readUInt32BE(20),4*rows*frameSize)
+  assert.deepEqual([0,1,2,4,5,13].map(windColumn),[0,1,2,3,4,5])
+  for(let i=0;i<8;i++){
+    assert.equal(windColumn(travelerFrame(settings.step*(i+.5)/4,null)),6+i)
+  }
+})
