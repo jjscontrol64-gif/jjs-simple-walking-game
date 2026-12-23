@@ -8,7 +8,7 @@ export async function traveler(scene,uniforms){
   const image=await new T.TextureLoader().loadAsync(sheet)
   image.magFilter=image.minFilter=T.NearestFilter
   image.generateMipmaps=false
-  const pose=new T.Vector3(0,1,1)
+  const pose=new T.Vector3(0,4,1)
   uniforms.sheet={value:image}
   uniforms.pose={value:pose}
   const material=new T.ShaderMaterial({

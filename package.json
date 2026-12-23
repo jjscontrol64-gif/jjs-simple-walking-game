@@ -5,6 +5,7 @@
   "scripts": {
     "sprites": "node tools/lune.mjs",
     "build": "node build.mjs",
+    "build:web": "node build.mjs --web",
     "build:original": "node build.mjs --original",
     "test": "node --test test/*.test.js",
     "test:browser": "node test/browser.mjs"

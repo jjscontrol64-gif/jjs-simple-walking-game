@@ -10,12 +10,19 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#354e3a;color:#fffde8;font-family:system-ui,"Malgun Gothic",sans-serif;overscroll-behavior:none;user-select:none;touch-action:none;overflow:hidden}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-#sound,#tip{display:flex;align-items:center;justify-content:center;color:inherit;background:#1a302cd4;box-shadow:0 3px 14px #14261b38,inset 0 1px #ffffff20;border:1px solid #fff6cf70;border-radius:40px}
-#sound{position:fixed;top:calc(18px + env(safe-area-inset-top));right:calc(18px + env(safe-area-inset-right));width:46px;height:46px;cursor:pointer}
-#sound:hover{background:#172e27}
+button,#tip{display:flex;align-items:center;justify-content:center;color:inherit;background:#1a302cd4;box-shadow:0 3px 14px #14261b38,inset 0 1px #ffffff20;border:1px solid #fff6cf70;border-radius:40px}
+#audio{position:fixed;top:calc(18px + env(safe-area-inset-top));right:calc(18px + env(safe-area-inset-right));display:flex;gap:8px}
+button{width:46px;height:46px;cursor:pointer}
+#mix{position:absolute;top:54px;right:0;width:min(274px,90vw);padding:10px 17px 12px;border-radius:20px;color:#fffde8;background:#172e27f5;border:1px solid #fff6cf70;box-shadow:0 5px 18px #14261b44}
+#mix label{display:grid;align-items:center;grid-template-columns:4em 1fr 3em;gap:8px;font-size:14px;font-weight:550}
+#mix input{width:100%;height:44px;margin:0;accent-color:#ffdb86;cursor:pointer}
+#mix output{text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:#ffdf9d}
+#track-name{font-size:13px;color:#d5ddc5;border-top:1px solid #fff2;padding-top:9px;margin:2px 0 0;display:flex;gap:7px;align-items:center}
+#track-name svg{width:16px;height:16px;color:#ffdf9d}
+button:hover,#adjust[aria-expanded=true]{background:#172e27}
 button:focus-visible{outline:2px solid white;outline-offset:2px}
 @media(max-width:410px),(max-height:480px){
- #sound{right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top))}
+ #audio{right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top))}
 }
 #sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -28,12 +35,23 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 </head>
 <body>
 <canvas aria-label="바람이 지나는 풀밭. 화면을 드래그하거나 방향키 또는 WASD로 걸어요."></canvas>
+<div id="audio">
+<button hidden id="adjust" aria-label="음량 조절" title="음량 조절" aria-expanded="false" aria-controls="mix">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+</button>
 <button id="sound" aria-label="소리 켜기" aria-pressed="false" title="소리 켜기">
 <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
 </button>
+<div id="mix" hidden role="group" aria-label="음량 조절">
+<label for="music">배경음악<input id="music" type="range" value="12"><output for="music">12%</output></label>
+<label for="nature">환경음<input id="nature" type="range" value="100"><output for="nature">100%</output></label>
+<p id="track-name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></svg><span role="status">Sunlit Dungeon Path</span></p>
+</div>
+</div>
 <div id="tip"><svg viewBox="0 0 24 24"><path d="M9 13V6a1.6 1.6 0 0 1 3.2 0v5-1a1.55 1.55 0 0 1 3.1 0v1a1.5 1.5 0 0 1 3 0v1c1-1 3-.5 3 1.5V16q0 6-5 6h-4q-2 0-4-3l-4-5q-1-2 1.5-2.2L9 14M6 7H1l2.5-2.5M1 7l2.5 2.5M15 4h6l-2.5-2.5M21 4l-2.5 2.5"/></svg>화면을 밀어 걸어요</div>
 <div hidden id="stick"><div id="nub"></div></div>
 <div id="status" role="status">풀밭을 불러오는 중…</div>
+<!-- music -->
 <!-- bundle -->
 </body>
 </html>

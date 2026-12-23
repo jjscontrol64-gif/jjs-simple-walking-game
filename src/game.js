@@ -3,6 +3,7 @@ import {move,settings,clamp,height} from './world.js'
 import {terrain} from './terrain.js'
 import {garden} from './garden.js'
 import {traveler} from './traveler.js'
+import {facingFor} from './traveler-animation.js'
 import {ambience} from './audio.js'
 import {air} from './air.js'
 import {meadowRenderer} from './lighting.js'
@@ -14,7 +15,7 @@ const status=document.querySelector('#status')
 const tip=document.querySelector('#tip')
 const stick=document.querySelector('#stick')
 const nub=document.querySelector('#nub')
-const keys=new Set(),p={x:0,s:0,face:1}
+const keys=new Set(),p={x:0,s:0,face:4}
 let finger=null,dx=0,ds=0
 function stop(){
   finger=null;dx=ds=0;keys.clear();stick.hidden=true
@@ -40,6 +41,7 @@ function controls(){
   }
   window.onkeydown=e=>{
     if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+    if(e.target.type==='range' && e.code.startsWith('Arrow'))return
     if(/^(Key[WASD]|Arrow(Left|Right|Down|Up))$/.test(e.code)){
       e.preventDefault();keys.add(e.code)
     }
@@ -56,7 +58,10 @@ async function run(){
     windPose:{value:new T.Vector3()}}
   const respond=travelerWind()
   const audio=ambience(document.querySelector('#sound'))
-  if(location.hash==='#debug')window.readTraveler=()=>({...p})
+  if(location.hash==='#debug'){
+    window.readTraveler=()=>({...p})
+    window.readPose=()=>uniforms.pose.value.toArray()
+  }
   const drawPerson=await traveler(scene,uniforms)
   const showTerrain=terrain(scene,uniforms)
   garden(scene,uniforms)
@@ -87,7 +92,7 @@ async function run(){
     const x=finger?dx:held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
     const s=finger?ds:held('ArrowUp','KeyW')-held('ArrowDown','KeyS')
     const walked=move(p,x,s,dt)
-    if(x||s)p.face=Math.abs(x)>Math.abs(s)?(x>0?3:2):(s>0?1:0)
+    p.face=facingFor(x,s,p.face)
     if(walked)tip.style.opacity=0
     const step=Math.floor((dist+walked)/settings.step)!==Math.floor(dist/settings.step)
     dist+=walked

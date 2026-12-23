@@ -7,6 +7,20 @@ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--ena
 try {
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
   const errors=[]
+  const tracks=[]
+  page.on('response',res=>{if(res.url().endsWith('.mp3'))tracks.push(res)})
+  await page.addInitScript(()=>{
+    const start=AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start=function(...args){
+      if(this.buffer?.duration>160){
+        window.musicStarts=(window.musicStarts||0)+1
+        window.musicSource=this
+        window.meter=this.context.createAnalyser()
+        this.connect(window.meter)
+      }
+      return start.apply(this,args)
+    }
+  })
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
   const session=await page.context().newCDPSession(page)
@@ -16,7 +30,7 @@ try {
   const position=()=>page.evaluate(()=>window.readTraveler())
   const assertPlayScreen=async()=>{
     assert.equal(await page.locator('#compare,#looks,#fold,#fps,#light').count(),0)
-    assert.equal(await page.locator('button').count(),1)
+    assert.equal(await page.locator('button:visible').count(),await page.locator('#adjust').isVisible()?2:1)
     assert.equal(await page.locator('#sound').isVisible(),true)
   }
   const stopped=async()=>{
@@ -27,9 +41,9 @@ try {
   const url=new URL(process.argv[2] || pathToFileURL('index.html'))
   url.hash='debug'
   const response=await page.goto(url.href)
-  if(url.protocol==='https:'){
+  if(url.protocol!=='file:'){
     assert.equal(response.status(),200)
-    assert.ok((await response.body()).equals(readFileSync('index.html')),'Deployment differs from the local build')
+    assert.ok((await response.body()).equals(readFileSync('.checks/web-release/index.html')),'Deployment differs from the web build')
   }
   await page.locator('#status').waitFor({state:'hidden',timeout:10000})
   await assertPlayScreen()
@@ -39,10 +53,35 @@ try {
   assert.deepEqual(await position(),before)
   await page.touchscreen.tap(100,240)
   await stopped()
-  assert.deepEqual(await position(),{x:0,s:0,face:1})
+  assert.deepEqual(await position(),{x:0,s:0,face:4})
+  assert.equal(tracks.length,0)
   await page.locator('#sound').tap()
   await page.waitForSelector('#sound[aria-pressed=true]')
+  await page.waitForFunction(()=>{
+    if(!window.meter)return false
+    const data=new Float32Array(window.meter.fftSize)
+    window.meter.getFloatTimeDomainData(data)
+    return data.some(v=>Math.abs(v)>.001)
+  },null,{timeout:20000})
+  assert.deepEqual(await page.evaluate(()=>[musicSource.loop,musicSource.loopStart,musicSource.context.state]),[true,2.5,'running'])
+  if(url.protocol!=='file:'){
+    assert.equal(tracks.length,1)
+    assert.ok((await tracks[0].body()).equals(readFileSync('assets/sunlit-dungeon-path.mp3')))
+  }
+  assert.equal(await page.locator('#music').inputValue(),'12')
+  assert.equal(await page.locator('#nature').inputValue(),'100')
+  if(process.env.CAPTURE_MIX)await page.screenshot({path:'.checks/mobile-mix.png'})
+  await page.locator('#music').press('ArrowRight')
+  await page.locator('#nature').press('ArrowLeft')
+  assert.equal(await page.locator('output[for=music]').innerText(),'13%')
+  assert.equal(await page.locator('output[for=nature]').innerText(),'99%')
+  await stopped()
+  await page.locator('#adjust').tap()
+  assert.equal(await page.locator('#mix').isVisible(),false)
+  await page.locator('#adjust').tap()
+  assert.equal(await page.locator('#mix').isVisible(),true)
   await touch('touchStart',[120,450])
+  assert.equal(await page.locator('#mix').isVisible(),false)
   await touch('touchMove',[120,360])
   await page.waitForFunction(()=>window.readTraveler().s>0)
   const moving=await position()
@@ -70,7 +109,7 @@ try {
   await stopped()
   await touch('touchEnd')
   await page.keyboard.down('w')
-  await page.waitForFunction(()=>window.readTraveler().face===1)
+  await page.waitForFunction(()=>window.readTraveler().face===4)
   const north=await position()
   await page.waitForFunction(s=>window.readTraveler().s>s,north.s,{timeout:3000})
   assert.equal(await page.locator('#sound').getAttribute('aria-pressed'),'true')
@@ -85,17 +124,40 @@ try {
   await assertPlayScreen()
   await page.locator('#sound').tap()
   await page.waitForSelector('#sound[aria-pressed=false]')
+  assert.equal(await page.evaluate(()=>musicSource.context.state),'suspended')
+  await page.locator('#sound').tap()
+  await page.waitForSelector('#sound[aria-pressed=true]')
+  assert.equal(await page.evaluate(()=>window.musicStarts),1)
   await page.reload()
   await page.locator('#status').waitFor({state:'hidden'})
   await assertPlayScreen()
-  assert.deepEqual(await position(),{x:0,s:0,face:1})
+  assert.deepEqual(await position(),{x:0,s:0,face:4})
+  // Check the rendered cell as well as player state. In particular, a
+  // diagonal drag must not snap to a cardinal pose when released.
+  const travel=[[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]]
+  for(const [face,[dx,dy]] of travel.entries()){
+    await touch('touchStart',[160,320])
+    await touch('touchMove',[160+dx*55,320+dy*55])
+    await page.waitForFunction(n=>{
+      const [col,row]=window.readPose()
+      return col>=8&&col<14&&row===n
+    },face,{timeout:3000})
+    await touch('touchEnd')
+    await page.waitForFunction(()=>window.readPose()[0]===0)
+    assert.equal((await position()).face,face)
+  }
+  await page.keyboard.down('w')
+  await page.keyboard.down('d')
+  await page.waitForFunction(()=>window.readPose()[1]===3&&window.readPose()[0]>=8)
+  await page.keyboard.up('d')
+  await page.keyboard.up('w')
   url.hash='bc'
   await page.goto(url.href)
   await page.reload()
   await page.locator('#status').waitFor({state:'hidden'})
   await assertPlayScreen()
   assert.deepEqual(errors,[])
-  console.log('PASS:',url.host || 'local HTML','single play screen, legacy #bc, multi-touch, release, cancel, resize, WASD, arrows, blur, audio toggle, restart and WebGL compilation')
+  console.log('PASS:',url.host || 'local HTML','eight directions, multi-touch, release, cancel, resize, WASD, arrows, blur, BGM playback, mix, mute, resume, restart and WebGL compilation')
 } finally {
   await browser.close()
 }
