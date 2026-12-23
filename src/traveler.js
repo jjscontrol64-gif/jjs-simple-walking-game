@@ -1,8 +1,8 @@
 import * as T from 'three'
-import sheet from '../assets/traveler-wind.png'
+import sheet from '../assets/lune-motion.png'
 import {height, shade} from './world.js'
 import {frameSize, footMargin, travelerFrame} from './traveler-animation.js'
-import {windColumn,travelerGLSL} from './traveler-wind.js'
+import {travelerGLSL} from './traveler-wind.js'
 
 export async function traveler(scene,uniforms){
   const image=await new T.TextureLoader().loadAsync(sheet)
@@ -63,7 +63,7 @@ export async function traveler(scene,uniforms){
     const now=uniforms.time.value
     if(moving)idleStart=now
     const frame=travelerFrame(dist,moving?null:(now-idleStart)*1000)
-    pose.set(windColumn(frame),p.face,1-.19*shade(p.x,p.s))
+    pose.set(frame,p.face,1-.19*shade(p.x,p.s))
     person.position.set(p.x,y+.018,-p.s)
     shadow.position.set(p.x+.045,y+.035,-p.s)
     shadow.rotation.z=Math.atan((height(p.x+.2,p.s)-height(p.x-.2,p.s))/.4)

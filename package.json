@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "sprites": "node tools/lune.mjs",
     "build": "node build.mjs",
     "build:original": "node build.mjs --original",
     "test": "node --test test/*.test.js",
@@ -13,6 +14,7 @@
   },
   "devDependencies": {
     "esbuild": "0.25.10",
-    "playwright-core": "^1.55.0"
+    "playwright-core": "^1.55.0",
+    "pngjs": "^7.0.0"
   }
 }

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {windAt,travelerWind} from '../src/wind.js'
 import {bank,settings} from '../src/world.js'
-import {windColumn} from '../src/traveler-wind.js'
-import {frameSize,rows,travelerFrame} from '../src/traveler-animation.js'
+import {PNG} from 'pngjs'
+import {frameSize,rows,columns} from '../src/traveler-animation.js'
 
 test('each wave crosses the brook, fork and flowers in order, with a calm interval',()=>{
   let last=-1
@@ -23,7 +23,7 @@ test('each wave crosses the brook, fork and flowers in order, with a calm interv
   }
 })
 
-test('tuft, hair and cape respond in order and settle at different frame rates',()=>{
+test('pendant, braids and cape respond in order and settle at different frame rates',()=>{
   for(const fps of [16,30,60,120]){
     const respond=travelerWind()
     const peaks=[0,0,0]
@@ -52,12 +52,18 @@ test('the wind reaches the traveler walking either with or against it',()=>{
   }
 })
 
-test('each wind level has four directions, independent blinks and a full stride',()=>{
-  const png=readFileSync(new URL('../assets/traveler-wind.png',import.meta.url))
-  assert.equal(png.readUInt32BE(16),14*frameSize)
-  assert.equal(png.readUInt32BE(20),4*rows*frameSize)
-  assert.deepEqual([0,1,2,4,5,13].map(windColumn),[0,1,2,3,4,5])
-  for(let i=0;i<8;i++){
-    assert.equal(windColumn(travelerFrame(settings.step*(i+.5)/4,null)),6+i)
+test('wind reaches all three layers without moving the soles in any pose',()=>{
+  const png=PNG.sync.read(readFileSync(new URL('../assets/lune-motion.png',import.meta.url)))
+  for(let face=0;face<rows;face++)for(let frame=0;frame<columns;frame++){
+    const slice=(level,from,to)=>{
+      const dest=new PNG({width:frameSize,height:to-from})
+      PNG.bitblt(png,dest,frame*frameSize,(face+level*rows)*frameSize+from,frameSize,to-from,0,0)
+      return dest.data
+    }
+    for(const [start,end] of [[0,28],[28,50],[50,56]]){
+      assert.ok(!slice(0,start,end).equals(slice(3,start,end)),`face ${face}, frame ${frame}, band ${start}`)
+    }
+    // The back hem dips to y=56 on the two down beats.
+    for(let wind=1;wind<=3;wind++)assert.ok(slice(0,57,64).equals(slice(wind,57,64)))
   }
 })
