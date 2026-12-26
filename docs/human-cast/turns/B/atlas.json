@@ -1,0 +1,128 @@
+{
+  "format": "pixel-art-studio-atlas-v1",
+  "name": "Lune · Turnaround",
+  "image": "atlas.png",
+  "canvas": [
+    64,
+    64
+  ],
+  "size": [
+    512,
+    64
+  ],
+  "padding": 0,
+  "frames": [
+    {
+      "name": "south",
+      "rect": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "duration_ms": 700,
+      "pivot": [
+        32,
+        60
+      ]
+    },
+    {
+      "name": "south-east",
+      "rect": [
+        64,
+        0,
+        64,
+        64
+      ],
+      "duration_ms": 700,
+      "pivot": [
+        32,
+        60
+      ]
+    },
+    {
+      "name": "east",
+      "rect": [
+        128,
+        0,
+        64,
+        64
+      ],
+      "duration_ms": 700,
+      "pivot": [
+        32,
+        60
+      ]
+    },
+    {
+      "name": "north-east",
+      "rect": [
+        192,
+        0,
+        64,
+        64
+      ],
+      "duration_ms": 700,
+      "pivot": [
+        32,
+        60
+      ]
+    },
+    {
+      "name": "north",
+      "rect": [
+        256,
+        0,
+        64,
+        64
+      ],
+      "duration_ms": 700,
+      "pivot": [
+        32,
+        60
+      ]
+    },
+    {
+      "name": "north-west",
+      "rect": [
+        320,
+        0,
+        64,
+        64
+      ],
+      "duration_ms": 700,
+      "pivot": [
+        32,
+        60
+      ]
+    },
+    {
+      "name": "west",
+      "rect": [
+        384,
+        0,
+        64,
+        64
+      ],
+      "duration_ms": 700,
+      "pivot": [
+        32,
+        60
+      ]
+    },
+    {
+      "name": "south-west",
+      "rect": [
+        448,
+        0,
+        64,
+        64
+      ],
+      "duration_ms": 700,
+      "pivot": [
+        32,
+        60
+      ]
+    }
+  ]
+}

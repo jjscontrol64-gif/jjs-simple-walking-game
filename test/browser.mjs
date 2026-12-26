@@ -2,6 +2,7 @@ import {chromium} from 'playwright-core'
 import {pathToFileURL} from 'node:url'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
+import {start as spawn} from '../src/framing.js'
 
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
 try {
@@ -10,6 +11,17 @@ try {
   const tracks=[]
   page.on('response',res=>{if(res.url().endsWith('.mp3'))tracks.push(res)})
   await page.addInitScript(()=>{
+    const connect=AudioNode.prototype.connect
+    AudioNode.prototype.connect=function(target,...args){
+      if(target===this.context.destination && this instanceof GainNode)window.master=this
+      return connect.call(this,target,...args)
+    }
+    const ramp=AudioParam.prototype.linearRampToValueAtTime
+    window.fades=[]
+    AudioParam.prototype.linearRampToValueAtTime=function(target,end){
+      if(this===window.master?.gain)window.fades.push([target,Math.round(1000*(end-master.context.currentTime))])
+      return ramp.call(this,target,end)
+    }
     const start=AudioBufferSourceNode.prototype.start
     AudioBufferSourceNode.prototype.start=function(...args){
       if(this.buffer?.duration>160){
@@ -53,7 +65,7 @@ try {
   assert.deepEqual(await position(),before)
   await page.touchscreen.tap(100,240)
   await stopped()
-  assert.deepEqual(await position(),{x:0,s:0,face:4})
+  assert.deepEqual(await position(),spawn)
   assert.equal(tracks.length,0)
   await page.locator('#sound').tap()
   await page.waitForSelector('#sound[aria-pressed=true]')
@@ -64,6 +76,23 @@ try {
     return data.some(v=>Math.abs(v)>.001)
   },null,{timeout:20000})
   assert.deepEqual(await page.evaluate(()=>[musicSource.loop,musicSource.loopStart,musicSource.context.state]),[true,2.5,'running'])
+  const dispatch=(...events)=>page.evaluate(events=>{
+    for(const name of events)window.dispatchEvent(new Event(name))
+  },events)
+  const audioReady=()=>page.waitForFunction(()=>master.context.state==='running' && master.gain.value>.99)
+  const audioSilent=()=>page.waitForFunction(()=>master.context.state==='suspended' && master.gain.value===0)
+  await audioReady()
+  await dispatch('blur','pagehide')
+  await audioSilent()
+  await dispatch('pageshow','focus')
+  await audioReady()
+  await dispatch('blur','focus','blur','focus')
+  await audioReady()
+  assert.equal(await page.evaluate(()=>musicStarts),1)
+  const fades=await page.evaluate(()=>window.fades)
+  for(const [gain,ms] of [[0,40],[1,200]]){
+    assert.ok(fades.some(([v,t])=>v===gain && Math.abs(t-ms)<6))
+  }
   if(url.protocol!=='file:'){
     assert.equal(tracks.length,1)
     assert.ok((await tracks[0].body()).equals(readFileSync('assets/sunlit-dungeon-path.mp3')))
@@ -83,7 +112,7 @@ try {
   await touch('touchStart',[120,450])
   assert.equal(await page.locator('#mix').isVisible(),false)
   await touch('touchMove',[120,360])
-  await page.waitForFunction(()=>window.readTraveler().s>0)
+  await page.waitForFunction(s=>window.readTraveler().s>s,spawn.s)
   const moving=await position()
   await touch('touchStart',[120,360],[35,35])
   await page.waitForFunction(s=>window.readTraveler().s>s,moving.s,{timeout:3000})
@@ -93,13 +122,13 @@ try {
   await touch('touchMove',[120,360])
   await touch('touchStart',[120,360],[260,500])
   await touch('touchMove',[120,360],[340,500])
-  assert.equal((await position()).x,0)
+  assert.equal((await position()).x,spawn.x)
   await touch('touchEnd')
   await stopped()
   assert.equal(await page.locator('#tip').evaluate(el=>el.style.opacity),'0')
   await touch('touchStart',[120,450])
   await touch('touchMove',[40,450])
-  await page.waitForFunction(()=>window.readTraveler().x<0)
+  await page.waitForFunction(x=>window.readTraveler().x<x,spawn.x)
   await touch('touchCancel')
   await stopped()
   await touch('touchStart',[120,450])
@@ -124,6 +153,8 @@ try {
   await assertPlayScreen()
   await page.locator('#sound').tap()
   await page.waitForSelector('#sound[aria-pressed=false]')
+  await audioSilent()
+  await dispatch('pagehide','pageshow')
   assert.equal(await page.evaluate(()=>musicSource.context.state),'suspended')
   await page.locator('#sound').tap()
   await page.waitForSelector('#sound[aria-pressed=true]')
@@ -131,7 +162,7 @@ try {
   await page.reload()
   await page.locator('#status').waitFor({state:'hidden'})
   await assertPlayScreen()
-  assert.deepEqual(await position(),{x:0,s:0,face:4})
+  assert.deepEqual(await position(),spawn)
   // Check the rendered cell as well as player state. In particular, a
   // diagonal drag must not snap to a cardinal pose when released.
   const travel=[[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]]

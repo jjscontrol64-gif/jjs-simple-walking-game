@@ -1,21 +1,26 @@
 import * as T from 'three'
-import { height, pathDistance, riverDistance, shade, random, settings, clamp } from './world.js'
+import { height, pathDistance, riverDistance, waterLevel, shade, random, clamp } from './world.js'
+import {distance,visibleRows} from './camera.js'
 import {frameSize,footMargin} from './traveler-animation.js'
 import {travelerGLSL} from './traveler-wind.js'
 import {windGLSL} from './wind.js'
 
 export const mist = `
 vec3 mist(vec3 c,float depth){
-  return mix(c,vec3(.83,.89,.76),smoothstep(49.,67.,depth)*.66);
+  return mix(c,vec3(.83,.89,.76),smoothstep(${(distance+7).toFixed(1)},${(distance+25).toFixed(1)},depth)*.66);
 }
 `
 export function terrain(scene,uniforms) {
-  const geo=new T.PlaneGeometry(96,80,384,320)
+  const center=15
+  const geo=new T.PlaneGeometry(96,92,384,368)
   geo.rotateX(-Math.PI/2)
-  geo.translate(0,0,-9)
+  geo.translate(0,0,-center)
   const pos=geo.attributes.position, data=[]
   for(let i=0;i<pos.count;i++) {
-    const x=pos.getX(i),s=-pos.getZ(i)
+    // Widen only the distant skirt for landscape phones and wide monitors.
+    const raw=pos.getX(i),x=raw+Math.sign(raw)*Math.max(0,Math.abs(raw)-26)*1.5
+    pos.setX(i,x)
+    const s=-pos.getZ(i)
     pos.setY(i,height(x,s))
     data.push(pathDistance(x,s),riverDistance(x,s),shade(x,s))
   }
@@ -35,7 +40,7 @@ export function terrain(scene,uniforms) {
     void main(){
       slopeLight=dot(normal,vec3(-.8,0.,-.6));
       info=details; world=position;
-      vec4 pt=modelViewMatrix*vec4(position.x,max(-.43,position.y),position.z,1.);
+      vec4 pt=modelViewMatrix*vec4(position.x,max(${waterLevel},position.y),position.z,1.);
       depth=-pt.z;
       gl_Position=projectionMatrix*pt;
     }`,
@@ -64,7 +69,7 @@ export function terrain(scene,uniforms) {
       float f=.42*light+.28*clump+.19*small+.11*grit;
       float wave=gust(p,.04);
       vec3 c;
-      if(world.y<-.43){
+      if(world.y<${waterLevel}){
         float ripple=n(vec2(p.x*3.+wave*1.7,p.y*18.+time*3.));
         float flow=n(p*vec2(1.3,5.)+vec2(0.,time*1.4));
         float bank=smoothstep(-.7,.15,info.y);
@@ -104,11 +109,11 @@ export function terrain(scene,uniforms) {
   // Each grid row is contiguous. Skip rows outside the fixed camera's view,
   // allowing a margin for the hills and low stream bed.
   const {widthSegments:cols,heightSegments:rows,height:span}=geo.parameters
-  const row=s=>Math.floor(clamp((9+span/2-s)/span)*rows)
-  return (s,camera)=>{
-    const slope=Math.sin(settings.angle*Math.PI/180)
-    const first=row(s+(camera.top+4)/slope)
-    const end=Math.min(rows,row(s+(camera.bottom-4)/slope)+1)
+  const row=s=>Math.floor(clamp((center+span/2-s)/span)*rows)
+  const {north,south}=visibleRows()
+  return s=>{
+    const first=row(s+north)
+    const end=Math.min(rows,row(s+south)+1)
     geo.setDrawRange(first*cols*6,(end-first)*cols*6)
   }
 }

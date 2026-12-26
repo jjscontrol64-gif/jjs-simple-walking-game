@@ -1,0 +1,12 @@
+{
+  "accepted": true,
+  "reviewer_notes": "Static orientation study only. Checked the six generated reference views and the two locked native cells together. East/west use one visible eye, rear diagonals show the off-centre cape star with no face. Foot baseline is row 59. Minor variation in eye size and brim tilt between opposite views. No walk cycle in this study.",
+  "checks": {
+    "reference_identity": "pass",
+    "direction": "pass",
+    "animation_readable": "pass",
+    "frame_separation": "pass",
+    "not_procedural": "pass"
+  },
+  "scope": "direction changes, one still per direction"
+}

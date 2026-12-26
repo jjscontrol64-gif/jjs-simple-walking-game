@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>루네의 땋은 머리 · 대각선 걷기 비교</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f5ec;color:#302b38;font:15px/1.55 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}
+main{width:min(1100px,96%);margin:4vh auto}
+header,footer,nav,div{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+h1{font-size:clamp(23px,3vw,33px);letter-spacing:-.06em;margin:0}
+p{margin:6px 0 18px;color:#655c65}
+section{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;border:1px solid #ded9c7;border-radius:17px;overflow:hidden;background:#fffaf0}
+h2{font-size:17px;text-align:center;padding:13px 0 10px;line-height:24px;margin:0}
+b{display:inline-block;font-size:14px;background:#e0eadf;color:#234938;border-radius:6px;margin-right:6px;width:24px;vertical-align:1px}
+figure{position:relative;margin:2px 0 0}
+canvas{display:block;image-rendering:pixelated;width:100%;height:clamp(164px,26vh,263px)}
+figcaption{position:absolute;top:7px;left:8px;font:bold 19px system-ui;color:#515239}
+footer{padding:16px 0}
+button{border:1px solid #d9d1bd;border-radius:10px;background:#fffdf6;color:#39343c;font:600 14px system-ui;height:42px;padding:0 15px;cursor:pointer}
+button[aria-pressed=true],#play{background:#294f42;color:white;border-color:#294f42}
+button:hover{border-color:#294f42}
+output{font-variant-numeric:tabular-nums;min-width:46px;text-align:center}
+aside{color:#655c65;font-size:14px;line-height:1.8}
+@media(max-width:720px){
+  main{margin:12px auto}
+  header,footer{justify-content:center}
+  h2{font-size:14px;padding:5px 0}
+  canvas{height:clamp(126px,16.5vh,170px)}
+  section{grid-template-columns:1fr 1fr}
+  p,aside{font-size:13px;margin-bottom:10px}
+  figcaption{font-size:15px;top:2px;left:5px}
+  button{height:38px;font-size:13px;padding:0 11px}
+}
+</style>
+<main>
+<header><h1>루네의 땋은 머리</h1>
+<nav aria-label="바람 세기"><button aria-pressed="true" data-w="0">무풍</button><button aria-pressed="false" data-w="1">약한 바람 ←</button><button aria-pressed="false" data-w="3">강한 바람 ←</button></nav></header>
+<p>↖ 왼쪽 위로 걸을 때와 ↗ 오른쪽 위로 걸을 때, 금색 머리끈 아래가 어느 쪽으로 움직이는지 비교해 보세요.</p>
+<section>
+<article><h2>이전 동작</h2></article>
+<article><h2><b>A</b>차분하게</h2></article>
+<article><h2><b>B</b>한 박자 늦게</h2></article>
+<article><h2><b>C</b>뒤로 흘리기</h2></article>
+</section>
+<footer>
+<div><button id="play">일시정지</button><button id="prev">‹ 이전 컷</button><output></output><button id="next">다음 컷 ›</button></div>
+<div><button id="slow" aria-pressed="false">0.5배속</button><button id="zoom" aria-pressed="false">머리 확대</button><button id="ground" aria-pressed="true">지면 이동</button></div>
+</footer>
+<aside>네 화면 모두 같은 걸음과 보폭을 사용합니다. 좌우 방향키로 한 컷씩 넘길 수 있습니다. 바람은 화면 오른쪽에서 왼쪽으로 붑니다.</aside>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const sheet=new Image(),fps=FRAME_RATE
+const active=id=>$(id).getAttribute('aria-pressed')==='true'
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+let time=0,last=0,wind=0
+const scenes=[]
+document.querySelectorAll('article').forEach((article,style)=>{
+  for(const dir of [0,1]){
+    const figure=document.createElement('figure')
+    const canvas=document.createElement('canvas')
+    const caption=document.createElement('figcaption')
+    caption.textContent=dir?'↗':'↖'
+    canvas.setAttribute('aria-label',article.innerText+(dir?' 오른쪽 대각선':' 왼쪽 대각선'))
+    figure.append(canvas,caption)
+    article.append(figure)
+    scenes.push({canvas,dir,style})
+  }
+})
+function resize(){
+  for(const {canvas} of scenes){
+    const scale=Math.max(2,Math.round(canvas.clientHeight/79))
+    canvas.width=Math.round(canvas.clientWidth/scale)
+    canvas.height=Math.round(canvas.clientHeight/scale)
+  }
+  paint()
+}
+function paint(){
+  const phase=Math.floor(time*fps+1e-7)%6
+  document.querySelector('output').textContent=(phase+1)+' / 6'
+  $('play').textContent=paused?'▶ 재생':'Ⅱ 일시정지'
+  for(const {canvas,dir,style} of scenes){
+    const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height
+    const x=Math.floor(w/2),y=Math.floor(h/2)
+    g.imageSmoothingEnabled=false
+    g.fillStyle='#ede1be'
+    g.fillRect(0,0,w,h)
+    const zoom=active('zoom')
+    if(!zoom){
+      const offset=active('ground')?time*40:0
+      const mod=(n,m)=>(n%m+m)%m
+      for(let i=0;i<55;i++){
+        const u=Math.floor(mod(i*67+(dir?-1:1)*offset,w))
+        const v=Math.floor(mod(i*i*17+i*11+offset*.58,h))
+        g.fillStyle=['#e8d7af','#f9eecd','#d8cb98'][i%3]
+        g.fillRect(u,v,2+i%3,1)
+        if(i%8===0){g.fillStyle='#c5c483';g.fillRect(u+1,v-1,1,2);g.fillRect(u+2,v-2,1,2)}
+      }
+      g.fillStyle='#64422542'
+      for(let i=-3;i<=3;i++)g.fillRect(x-15+i*i,y+28+i,30-i*i*2,1)
+    }
+    const row=(style*2+dir)*4+wind
+    if(zoom)g.drawImage(sheet,phase*64+14,row*64+22,36,36,x-36,y-36,72,72)
+    else g.drawImage(sheet,phase*64,row*64,64,64,x-32,y-32,64,64)
+  }
+}
+function tick(now){
+  if(!paused&&last){
+    time+=Math.min(.065,(now-last)/1000)*(active('slow')?.5:1)
+    paint()
+  }
+  last=now
+  requestAnimationFrame(tick)
+}
+function step(amount){
+  paused=true
+  time=(Math.floor(time*fps+1e-7)+amount)/fps
+  if(time<0)time+=6/fps
+  paint()
+}
+$('prev').onclick=()=>step(-1)
+$('next').onclick=()=>step(1)
+$('play').onclick=()=>{paused=!paused;paint()}
+window.addEventListener('keydown',e=>{
+  if(['ArrowLeft','ArrowRight'].includes(e.code)){
+    e.preventDefault();step(e.code==='ArrowLeft'?-1:1)
+  }
+})
+for(const id of ['slow','zoom','ground'])$(id).onclick=()=>{
+  $(id).setAttribute('aria-pressed',String(!active(id)));paint()
+}
+const winds=document.querySelectorAll('[data-w]')
+for(const button of winds)button.onclick=()=>{
+  for(const other of winds)other.setAttribute('aria-pressed',String(other===button))
+  wind=Number(button.dataset.w)
+  paint()
+}
+sheet.onload=()=>{resize();window.addEventListener('resize',resize);requestAnimationFrame(tick)}
+sheet.src='data:image/png;base64,BRAID_PNG'
+</script>
+</html>

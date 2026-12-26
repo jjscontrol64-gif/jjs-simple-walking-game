@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {height,random,bank,streamWidth} from './world.js'
 import {windGLSL} from './wind.js'
+import {distance} from './camera.js'
 
 // A single point batch for pollen, airborne petals, and glints on the water.
 export function air(scene,uniforms){
@@ -61,7 +62,7 @@ export function air(scene,uniforms){
           size=.18*alpha+.02;
         }
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-        gl_PointSize=max(1.,pixels*size);
+        gl_PointSize=max(1.,pixels*size*${distance.toFixed(1)}/gl_Position.w);
       }`,
     fragmentShader:`
       varying float alpha,kind;

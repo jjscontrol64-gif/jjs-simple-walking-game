@@ -1,7 +1,7 @@
 import * as T from 'three'
 import sheet from '../assets/lune-motion.png'
 import {height, shade} from './world.js'
-import {frameSize, footMargin, travelerFrame} from './traveler-animation.js'
+import {frameSize, footMargin} from './traveler-animation.js'
 import {travelerGLSL} from './traveler-wind.js'
 
 export async function traveler(scene,uniforms){
@@ -12,7 +12,7 @@ export async function traveler(scene,uniforms){
   uniforms.sheet={value:image}
   uniforms.pose={value:pose}
   const material=new T.ShaderMaterial({
-    // Draw above scenery, but store the traveler's own depth for focus.
+    // Draw over foliage. Hard objects test against this depth in a later pass.
     transparent:true,depthFunc:T.AlwaysDepth,depthWrite:true,
     uniforms,
     vertexShader:`
@@ -57,12 +57,8 @@ export async function traveler(scene,uniforms){
   }))
   shadow.rotation.x=-Math.PI/2;shadow.renderOrder=1
   scene.add(person,shadow)
-  let idleStart=0
-  return (p,dist,moving)=>{
+  return (p,frame)=>{
     const y=height(p.x,p.s)
-    const now=uniforms.time.value
-    if(moving)idleStart=now
-    const frame=travelerFrame(dist,moving?null:(now-idleStart)*1000)
     pose.set(frame,p.face,1-.19*shade(p.x,p.s))
     person.position.set(p.x,y+.018,-p.s)
     shadow.position.set(p.x+.045,y+.035,-p.s)

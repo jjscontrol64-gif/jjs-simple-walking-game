@@ -2,11 +2,11 @@ import {clamp,bank,pathDistance} from './world.js'
 
 import {playMusic} from './music.js'
 
-function volumeControl(ctx,id){
+function volumeControl(ctx,id,output){
   const slider=document.getElementById(id)
   const label=document.querySelector('output[for="'+id+'"]')
   const gain=ctx.createGain()
-  gain.connect(ctx.destination)
+  gain.connect(output)
   try{
     const saved=localStorage.getItem('meadow.'+id)
     if(saved!==null)slider.value=saved
@@ -26,6 +26,60 @@ export function ambience(button) {
   const adjust=document.querySelector('#adjust'),mix=document.querySelector('#mix')
   const caption=document.querySelector('#track-name span')
   let ctx,buffer,water,wind,rustle,music,nature,active=false,started=false
+  let output,timer,away=false,revision=0
+  function fade(target,seconds){
+    const gain=output.gain,now=ctx.currentTime
+    const current=gain.value
+    gain.cancelScheduledValues(now)
+    gain.setValueAtTime(current,now)
+    gain.linearRampToValueAtTime(target,now+seconds)
+  }
+  function playback(){
+    if(!ctx)return
+    const ticket=++revision
+    clearTimeout(timer)
+    if(!active || away || document.hidden){
+      // Schedule silence on the audio clock even if the page's timers freeze.
+      fade(0,.04)
+      timer=setTimeout(()=>{
+        if(ticket===revision)ctx.suspend().catch(()=>{})
+      },55)
+      return
+    }
+    ctx.resume().then(()=>{
+      if(ticket!==revision || ctx.state!=='running')return
+      onRunning()
+    }).catch(()=>{
+      // iOS may defer playback until the next user gesture.
+      if(ticket===revision && ctx.state==='closed')unavailable()
+    })
+  }
+  function onRunning(){
+    if(active && !away && !document.hidden){
+      fade(1,.2)
+      startMusic()
+    }
+  }
+  function leave(){
+    if(away)return
+    away=true
+    playback()
+  }
+  function enter(){
+    if(document.hidden)return
+    if(!away && ctx?.state==='running')return
+    away=false
+    if(active)playback()
+  }
+  window.addEventListener('blur',leave)
+  window.addEventListener('pagehide',leave)
+  window.addEventListener('focus',enter)
+  window.addEventListener('pageshow',enter)
+  document.addEventListener('visibilitychange',()=>document.hidden?leave():enter())
+  // A gesture can unlock Safari if it declined the automatic resume.
+  document.addEventListener('pointerdown',()=>{
+    if(active && (away || ctx.state!=='running'))enter()
+  })
   function panel(open){
     mix.hidden=!open
     adjust.setAttribute('aria-expanded',String(open))
@@ -58,42 +112,46 @@ export function ambience(button) {
     if(!loop)source.stop(ctx.currentTime+.15)
     return vol.gain
   }
-  button.addEventListener('click',async()=>{
+  function unavailable(){
+    active=false
+    adjust.hidden=true
+    panel(false)
+    button.setAttribute('aria-pressed','false')
+    button.title='이 브라우저에서는 소리를 사용할 수 없어요'
+  }
+  button.addEventListener('click',()=>{
     try {
       if(!ctx){
         ctx=new AudioContext()
-        music=volumeControl(ctx,'music')
-        nature=volumeControl(ctx,'nature')
+        output=ctx.createGain()
+        output.gain.value=0
+        output.connect(ctx.destination)
+        music=volumeControl(ctx,'music',output)
+        nature=volumeControl(ctx,'nature',output)
+        ctx.addEventListener('statechange',()=>{
+          if(ctx.state==='interrupted' || (ctx.state==='suspended' && away)){
+            output.gain.cancelScheduledValues(ctx.currentTime)
+            output.gain.setValueAtTime(0,ctx.currentTime)
+          }
+          if(ctx.state==='running')onRunning()
+        })
         buffer=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate)
         const data=buffer.getChannelData(0)
         for(let i=0;i<data.length;i++)data[i]=2*Math.random()-1
         water=layer(1900,true);wind=layer(310,true);rustle=layer(940,true)
       }
       active=!active
-      if(active){
-        await ctx.resume()
-        startMusic()
-      }else await ctx.suspend()
+      away=false
+      playback()
       adjust.hidden=!active
       panel(active)
       button.setAttribute('aria-pressed',String(active))
       button.title=active?'소리 끄기':'소리 켜기'
       button.setAttribute('aria-label',button.title)
-    } catch {
-      active=false
-      adjust.hidden=true
-      panel(false)
-      button.setAttribute('aria-pressed','false')
-      button.title='이 브라우저에서는 소리를 사용할 수 없어요'
-    }
+    } catch {unavailable()}
   })
-  document.addEventListener('visibilitychange',()=>{
-    if(!active)return
-    if(document.hidden)ctx.suspend()
-    else ctx.resume()
-  })
-  return (p,t,step,amount)=>{
-    if(!active||!water)return
+  return (p,t,step,amount,stepGain)=>{
+    if(!active||away||!water||ctx.state!=='running')return
     const now=ctx.currentTime
     wind.setTargetAtTime(.042+.074*amount,now,.10)
     rustle.setTargetAtTime(.033*amount*amount,now,.18)
@@ -102,7 +160,7 @@ export function ambience(button) {
       const onPath=pathDistance(p.x,p.s)<.85
       const sound=layer((onPath?330:710)+Math.random()*80,false)
       sound.setValueAtTime(.001,now)
-      sound.exponentialRampToValueAtTime(onPath?.36:.16,now+.014)
+      sound.exponentialRampToValueAtTime((onPath?.36:.16)*stepGain,now+.014)
       sound.exponentialRampToValueAtTime(.001,now+.14)
     }
   }

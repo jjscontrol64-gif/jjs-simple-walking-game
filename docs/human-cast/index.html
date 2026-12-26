@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f4eb">
+<title>풀밭의 열두 사람 · 바람이 지나는 풀밭</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.6 12.7C-1.4 7.8 5.6.1 10.6 5.1L12 6.5l1.4-1.4c5-5 12 2.7 7 7.6Z"/></symbol>
+ <symbol id="chev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+ <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+</defs></svg>
+<main>
+<header>
+<div class="intro">
+<div class="brand"><svg viewBox="0 0 19 19" aria-hidden="true" shape-rendering="crispEdges"><path fill="#326243" d="M9 18v-7h2v3h2v-2h5v2h-2v2h-5v3H9v-2H5v-2H3v-2h4v2h2Z"/><path fill="#e59d32" d="M8 0h4v3h4v4h-2v3h-3v2H8v-2H5V7H3V3h5Z"/><path fill="#fada69" d="M8 1h3v3h4v2h-3v3h-2V7H8v2H6V6H4V4h4Z"/><path fill="#75441c" d="M8 4h3v3H8z"/></svg>바람이 지나는 풀밭 <span> / </span> 캐릭터 시안</div>
+<h1>풀밭의 열두 사람</h1>
+<p>왼쪽은 정면, 오른쪽은 뒷모습입니다. 그림을 누르면 게임 속 풍경에서 크게 볼 수 있어요.</p>
+</div>
+<div class="tools"><nav class="places" aria-label="배경 선택"></nav><button id="favorites" class="filter" aria-pressed="false"><svg><use href="#heart"/></svg>찜한 시안 <b id="count">0</b></button></div>
+</header>
+<section id="grid" aria-label="캐릭터 시안"></section>
+<div id="empty" hidden>하트를 눌러 마음에 드는 후보를 모아 보세요.<br><button id="all">전체 보기</button></div>
+<footer><span>64 × 64 px &nbsp; · &nbsp; 정면과 후면 각 1컷</span><a href="cast.png" download>전체 시트 저장 ↓</a></footer>
+</main>
+<dialog aria-labelledby="who">
+<div class="top">
+<div class="title"><span id="num"></span><strong id="who"></strong><span id="role"></span></div>
+<button id="star" class="icon"><svg><use href="#heart"/></svg></button>
+<button id="close" class="icon" aria-label="닫기"><svg><use href="#cross"/></svg></button>
+</div>
+<div id="stage">
+<img id="still" alt="">
+<canvas hidden></canvas>
+<div class="paper" hidden><img id="unlit" alt="64픽셀 시안 정면과 뒷모습"></div>
+<button id="prev" class="icon arrow" aria-label="이전 시안"><svg><use href="#chev"/></svg></button>
+<button id="next" class="icon arrow" aria-label="다음 시안"><svg><use href="#chev"/></svg></button>
+</div>
+<div class="caption"><span id="note"></span><a id="png" download>도트 저장 ↓</a></div>
+<div class="options"><nav class="places" aria-label="상세 배경 선택"></nav><nav class="modes" aria-label="시야 선택"><button>가까이</button><button>게임 시야</button><button>도트 원본</button></nav></div>
+<small id="status" hidden>이 브라우저에서는 게임에서 촬영한 정지 화면이 표시됩니다.</small>
+</dialog>
+<script src="scene.js"></script>
+<script src="gallery.js"></script>
+</body>
+</html>

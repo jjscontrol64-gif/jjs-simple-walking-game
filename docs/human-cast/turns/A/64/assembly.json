@@ -1,0 +1,52 @@
+{
+  "cell": 64,
+  "columns": 1,
+  "rows": 6,
+  "action": "idle",
+  "directions": [
+    "south-east",
+    "east",
+    "north-east",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "rows_meta": [
+    {
+      "row": 0,
+      "action": "idle",
+      "direction": "south-east",
+      "frames": 1
+    },
+    {
+      "row": 1,
+      "action": "idle",
+      "direction": "east",
+      "frames": 1
+    },
+    {
+      "row": 2,
+      "action": "idle",
+      "direction": "north-east",
+      "frames": 1
+    },
+    {
+      "row": 3,
+      "action": "idle",
+      "direction": "north-west",
+      "frames": 1
+    },
+    {
+      "row": 4,
+      "action": "idle",
+      "direction": "west",
+      "frames": 1
+    },
+    {
+      "row": 5,
+      "action": "idle",
+      "direction": "south-west",
+      "frames": 1
+    }
+  ]
+}

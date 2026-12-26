@@ -1,21 +1,24 @@
 import * as T from 'three'
 import {move,settings,clamp,height} from './world.js'
+import {start} from './framing.js'
 import {terrain} from './terrain.js'
 import {garden} from './garden.js'
 import {traveler} from './traveler.js'
-import {facingFor} from './traveler-animation.js'
+import {facingFor,walkingMotion} from './traveler-animation.js'
 import {ambience} from './audio.js'
 import {air} from './air.js'
+import {walkingEffects} from './walking-effects.js'
 import {meadowRenderer} from './lighting.js'
 import {originalRenderer} from './original.js'
 import {windAt,travelerWind} from './wind.js'
+import {angle,distance,footLine,follow,focusDistance,footVolume} from './camera.js'
 
 const canvas=document.querySelector('canvas')
 const status=document.querySelector('#status')
 const tip=document.querySelector('#tip')
 const stick=document.querySelector('#stick')
 const nub=document.querySelector('#nub')
-const keys=new Set(),p={x:0,s:0,face:4}
+const keys=new Set(),p={...start}
 let finger=null,dx=0,ds=0
 function stop(){
   finger=null;dx=ds=0;keys.clear();stick.hidden=true
@@ -53,7 +56,8 @@ function controls(){
 const held=(a,b)=>Number(keys.has(a)||keys.has(b))
 async function run(){
   const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false})
-  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,110)
+  const fov=2*Math.atan(settings.viewHeight/(2*distance))*180/Math.PI
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(fov,1,1,110)
   const uniforms={time:{value:0},player:{value:new T.Vector2()},pixels:{value:1},sun:{value:new T.Vector4()},
     windPose:{value:new T.Vector3()}}
   const respond=travelerWind()
@@ -64,13 +68,13 @@ async function run(){
   }
   const drawPerson=await traveler(scene,uniforms)
   const showTerrain=terrain(scene,uniforms)
-  garden(scene,uniforms)
+  const {obstacles,flowers}=garden(scene,uniforms)
+  uniforms.trail.value.set(p.x,p.s)
+  const effects=walkingEffects(scene,uniforms,flowers)
   air(scene,uniforms)
   const createView=ORIGINAL_VIEW ? originalRenderer : meadowRenderer
   const view=createView(renderer,scene,camera,uniforms)
   controls()
-  const angle=settings.angle*Math.PI/180
-  const distance=42
   camera.rotation.x=-angle
   function resize(){
     stop()
@@ -79,33 +83,36 @@ async function run(){
     renderer.setSize(Math.round(w*scale),Math.round(h*scale),false)
     const vh=settings.viewHeight
     uniforms.pixels.value=canvas.height/vh
-    camera.top=vh*.733;camera.bottom=camera.top-vh
-    camera.right=vh*w/h/2;camera.left=-camera.right
-    camera.updateProjectionMatrix()
+    camera.setViewOffset(w,h,0,(footLine-.5)*h,w,h)
     view.resize(canvas.width,canvas.height)
   }
   resize();window.addEventListener('resize',resize)
-  let last=performance.now(),dist=0,camY=height(0,0)
+  const motion=walkingMotion()
+  let last=performance.now(),camY=height(p.x,p.s),offset=0
   function frame(now){
     const dt=clamp((now-last)*.001,0,.065)
     last=now
     const x=finger?dx:held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
     const s=finger?ds:held('ArrowUp','KeyW')-held('ArrowDown','KeyS')
-    const walked=move(p,x,s,dt)
-    p.face=facingFor(x,s,p.face)
+    const oldX=p.x,oldS=p.s
+    const walked=move(p,x,s,dt,obstacles)
+    if(walked)p.face=facingFor(p.x-oldX,p.s-oldS,p.face)
     if(walked)tip.style.opacity=0
-    const step=Math.floor((dist+walked)/settings.step)!==Math.floor(dist/settings.step)
-    dist+=walked
     uniforms.time.value+=dt;uniforms.player.value.set(p.x,p.s)
+    const pose=motion(walked,uniforms.time.value)
     const wind=windAt(p.x,p.s,uniforms.time.value)
+    uniforms.trail.value.lerp(uniforms.player.value,1-Math.exp(-dt*3.6))
+    effects(p,p.x-oldX,p.s-oldS,pose,wind)
     uniforms.windPose.value.fromArray(respond(wind,dt))
-    drawPerson(p,dist,walked>0)
-    audio(p,uniforms.time.value,step,wind)
+    drawPerson(p,pose.frame)
     const ground=height(p.x,p.s)
     camY+=(ground-camY)*(1-Math.exp(-dt*6))
-    camera.position.set(p.x,camY+Math.sin(angle)*distance,-p.s+Math.cos(angle)*distance)
-    showTerrain(p.s,camera)
-    view.render(distance+(camY-ground)*Math.sin(angle),camY)
+    offset=follow(offset,p.s-oldS)
+    const center=p.s-offset,depth=focusDistance(offset,camY-ground)
+    audio(p,uniforms.time.value,pose.step,wind,footVolume(depth))
+    camera.position.set(p.x,camY+Math.sin(angle)*distance,-center+Math.cos(angle)*distance)
+    showTerrain(center)
+    view.render(depth,camY,center)
     status.hidden=true
     requestAnimationFrame(frame)
   }

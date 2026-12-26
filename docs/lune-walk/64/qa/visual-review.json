@@ -1,0 +1,11 @@
+{
+  "accepted": true,
+  "reviewer_notes": "Reviewed 48 frames on the sheet and decoded all eight WebP previews. The approved A face, crescent and hat are registered to the moving bodies. The side views show each passing foot and the diagonals keep the front and back legible. Checked turns and stops in a recorded WebGL walk. Wind and idle are separate runtime atlas layers.",
+  "checks": {
+    "reference_identity": "pass",
+    "direction": "pass",
+    "animation_readable": "pass",
+    "frame_separation": "pass",
+    "not_procedural": "pass"
+  }
+}

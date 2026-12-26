@@ -1,0 +1,116 @@
+{
+  "reference": {
+    "source_type": "file",
+    "source": "../../assets/lune-a.png",
+    "used_for_generation": true,
+    "identity_notes": [
+      "A, approved eight-way Lune",
+      "Star hanging from violet witch hat, crescent on front",
+      "lavender braids and sleeves, dark plum robe, gold edging",
+      "Four-point star on the back"
+    ]
+  },
+  "scope": {
+    "sizes": [
+      64
+    ],
+    "actions": [
+      "walk"
+    ],
+    "directions": [
+      "south",
+      "south-east",
+      "east",
+      "north-east",
+      "north",
+      "north-west",
+      "west",
+      "south-west"
+    ],
+    "frames": 6
+  },
+  "generation": {
+    "method": "imagegen",
+    "procedural": false,
+    "text_only": false,
+    "imported_contact_sheet": false,
+    "imagegen_output_path": "source/walk-south.png"
+  },
+  "strips": [
+    {
+      "cell": 64,
+      "action": "walk",
+      "direction": "south",
+      "method": "imagegen",
+      "imagegen_output_path": "source/walk-south.png",
+      "source_path": "source/walk-south.png",
+      "prompt_path": "prompts/walk-south.txt"
+    },
+    {
+      "cell": 64,
+      "action": "walk",
+      "direction": "south-east",
+      "method": "imagegen",
+      "imagegen_output_path": "source/walk-south-east.png",
+      "source_path": "source/walk-south-east.png",
+      "prompt_path": "prompts/walk-south-east.txt"
+    },
+    {
+      "cell": 64,
+      "action": "walk",
+      "direction": "east",
+      "method": "imagegen",
+      "imagegen_output_path": "source/walk-east.png",
+      "source_path": "source/walk-east.png",
+      "prompt_path": "prompts/walk-east.txt"
+    },
+    {
+      "cell": 64,
+      "action": "walk",
+      "direction": "north-east",
+      "method": "imagegen",
+      "imagegen_output_path": "source/walk-north-east.png",
+      "source_path": "source/walk-north-east.png",
+      "prompt_path": "prompts/walk-north-east.txt"
+    },
+    {
+      "cell": 64,
+      "action": "walk",
+      "direction": "north",
+      "method": "imagegen",
+      "imagegen_output_path": "source/walk-north.png",
+      "source_path": "source/walk-north.png",
+      "prompt_path": "prompts/walk-north.txt"
+    },
+    {
+      "cell": 64,
+      "action": "walk",
+      "direction": "north-west",
+      "method": "imagegen",
+      "imagegen_output_path": "source/walk-north-west.png",
+      "source_path": "source/walk-north-west.png",
+      "prompt_path": "prompts/walk-north-west.txt"
+    },
+    {
+      "cell": 64,
+      "action": "walk",
+      "direction": "west",
+      "method": "imagegen",
+      "imagegen_output_path": "source/walk-west.png",
+      "source_path": "source/walk-west.png",
+      "prompt_path": "prompts/walk-west.txt"
+    },
+    {
+      "cell": 64,
+      "action": "walk",
+      "direction": "south-west",
+      "method": "imagegen",
+      "imagegen_output_path": "source/walk-south-west.png",
+      "source_path": "source/walk-south-west.png",
+      "prompt_path": "prompts/walk-south-west.txt"
+    }
+  ],
+  "visual_review": {
+    "path": "64/qa/visual-review.json"
+  }
+}

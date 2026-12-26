@@ -1,5 +1,5 @@
 // x is east, s is north. World distances are in metres.
-export const settings = { speed: 2.1, angle: 35, viewHeight: 14.4, windPeriod: 10, step: .46, bankMargin: .44 }
+export const settings = { speed: 1.8, angle: 35, viewHeight: 14.4, windPeriod: 10, step: .60, bankMargin: .44 }
 export const tree = { x: 0, s: 9, radius: .74 }
 export const clamp = (x, lo=0, hi=1) => Math.max(lo, Math.min(hi,x))
 export const mix = (a,b,t) => a+(b-a)*t
@@ -12,6 +12,7 @@ export function bank(s) {
     + 9*clamp((s-7)/10)**2 - 2.61*Math.exp(-sq((s-1.48)/1.85))
 }
 export function streamWidth(s) { return 2.5+.45*Math.cos(s*.78) }
+export const waterLevel=-.43
 export function riverDistance(x,s) {
   const d=x-bank(s)
   return Math.max(-d,d-streamWidth(s))
@@ -22,7 +23,8 @@ export function height(x,s) {
     +.43*Math.sin(x*.54+s*.28)*clamp((Math.abs(x)-4)/6)
     +1.6*clamp((s-11)/8)*(1+.43*Math.sin(.7*x))
   const d=riverDistance(x,s)
-  return mix(-.78,ground,clamp((d+.45)/1.25))
+  // Only the stream channel may cut below the water surface.
+  return mix(-.78,Math.max(ground,waterLevel+.01),clamp((d+.45)/1.25))
 }
 export function pathDistance(x,s) {
   if(s<0) return Math.abs(x-.8*Math.sin(s*.76))
@@ -38,7 +40,8 @@ export function shade(x,s) {
 }
 export const bounds={west:-20, south:-11,north:19}
 export const west=s=>bounds.west+.65*Math.sin(s)
-export function move(p, dx, ds, dt) {
+const defaultObstacles=[tree]
+export function move(p, dx, ds, dt, obstacles=defaultObstacles) {
   const len=Math.hypot(dx,ds)
   if (!len || dt<=0) return 0
   const distance=settings.speed*dt
@@ -56,13 +59,36 @@ export function move(p, dx, ds, dt) {
     s=clamp(s+(x-west(s))*slope/(1+slope*slope),bounds.south,bounds.north)
     x=Math.max(x,west(s))
   }
-  const radius=Math.hypot(x-tree.x,s-tree.s)
-  if(radius<tree.radius) {
-    x=tree.x+(x-tree.x)*tree.radius/radius
-    s=tree.s+(s-tree.s)*tree.radius/radius
+  // The game caps a frame at 65 ms, shorter than the smallest footprint.
+  // Resolve overlapping stones together. Near head-on contact, stop instead
+  // of slowly drifting around a post because of a few centimetres of offset.
+  for(let pass=0;pass<5;pass++){
+    let hit=false
+    for(const o of obstacles){
+      const a=x-o.x,b=s-o.s,r=o.radius
+      if(Math.abs(a)>=r || Math.abs(b)>=r || a*a+b*b>=r*r-1e-10)continue
+      if(pass===4)return 0
+      // Split the step at first contact. Project only its remainder onto
+      // the tangent, so a grazing input cannot accelerate or lock in place.
+      const u=p.x-o.x,v=p.s-o.s,tx=x-p.x,ts=s-p.s
+      const length2=tx*tx+ts*ts
+      if(length2<1e-12)return 0
+      const dot=u*tx+v*ts
+      const disc=dot*dot-length2*(u*u+v*v-r*r)
+      const t=clamp((-dot-Math.sqrt(Math.max(0,disc)))/length2)
+      const nx=(u+t*tx)/r, ns=(v+t*ts)/r
+      const along=nx*ts-ns*tx
+      const slide=Math.abs(along)<.19*Math.sqrt(length2)?0:along*(1-t)
+      x=p.x+t*tx-ns*slide
+      s=p.s+t*ts+nx*slide
+      hit=true
+    }
+    if(!hit)break
+    s=clamp(s,bounds.south,bounds.north)
+    x=clamp(x,west(s),bank(s)-settings.bankMargin)
   }
   const actual=Math.hypot(x-p.x,s-p.s)
-  if(actual<.00001) return 0
+  if(actual<.00001 || actual>distance+1e-6 || (x-p.x)*dx+(s-p.s)*ds<=0) return 0
   p.x=x; p.s=s
   return actual
 }

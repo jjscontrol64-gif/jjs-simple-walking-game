@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>루네의 걸음 · 바람이 지나는 풀밭</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#352b35;background:#f8f4e9;font:15px/1.5 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}
+main{width:min(880px,96%);margin:auto;padding:clamp(16px,4vh,56px) 0}
+header,.controls,.group,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.controls,footer{justify-content:space-between}
+h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.055em;margin:0}
+small{color:#655967;font-size:13px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo img{width:56px;height:56px;image-rendering:pixelated}
+section{margin:18px 0;background:#fffaf1;border:1px solid #e2d9c6;border-radius:20px;overflow:hidden;box-shadow:0 5px 18px #5140250c}
+.headings,.scenes{display:grid;grid-template-columns:1fr 1fr;gap:2px;text-align:center}
+.headings{padding:14px 0}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0 0}
+nav button{padding:0 3px;font-size:clamp(12px,2vw,15px)}
+strong{font-size:18px;display:block}
+strong em{font:600 12px system-ui;background:#e7dfed;border-radius:5px;padding:2px 6px;margin-right:6px;color:#634479;vertical-align:2px}
+strong.new{color:#235544}
+.new em{color:#215847;background:#d6e9ca}
+.scenes{position:relative;border-top:2px solid #fffaf1}
+canvas{display:block;width:100%;height:clamp(162px,26vh,272px);image-rendering:pixelated}
+.scenes b{position:absolute;top:9px;left:11px;padding:3px 10px;border-radius:12px;background:#fffaf1dc;font-size:12px;color:#464136}
+output{position:absolute;bottom:8px;right:10px;font:600 12px system-ui;font-variant-numeric:tabular-nums;background:#fef8ecdb;color:#443941;border-radius:6px;padding:2px 7px}
+output:first-of-type{right:calc(50% + 10px)}
+.controls{padding:14px}
+button{color:inherit;border:1px solid #d8cfbf;border-radius:10px;background:#fffcf6;padding:0 14px;height:42px;cursor:pointer;font:600 14px system-ui}
+button:hover{border-color:#41705b}
+button[aria-pressed=true],#play{background:#244b40;color:white;border-color:#244b40}
+button:focus-visible{outline:3px solid #e8904c}
+button:disabled{opacity:.45;cursor:default}
+footer{color:#655967;font-size:14px}
+a{color:#235544;font-weight:650}
+@media(max-width:720px){
+  .controls,header{justify-content:center;gap:12px}
+  .group{gap:5px}button{font-size:13px;padding:0 10px}
+  .headings small{font-size:11px}
+  .scenes b{top:4px;left:4px;font-size:10px;padding:1px 5px}
+  .logo img{width:42px;height:42px}
+  .headings{padding:8px 0}section{margin:12px 0}canvas{height:clamp(154px,23vh,212px)}
+}
+</style>
+<main>
+<header>
+<div class="logo"><img id="icon" alt=""><h1>루네의 걸음</h1></div>
+<div class="group" aria-label="재생 기준">
+<button id="actual" aria-pressed="true">실제 속도</button>
+<button id="sync" aria-pressed="false">같은 박자</button>
+</div>
+</header>
+<nav aria-label="비교 방향">
+<button aria-pressed="true">뒤 대각선</button>
+<button aria-pressed="false">앞 대각선</button>
+<button aria-pressed="false">← 양옆 →</button>
+<button aria-pressed="false">↑ 앞뒤 ↓</button>
+</nav>
+<section>
+<div class="headings">
+<div><strong><em>A</em>기존</strong><small id="oldRate"></small></div>
+<div><strong class="new"><em>B</em>개선안</strong><small id="newRate"></small></div>
+</div>
+<div class="scenes"><b></b>
+<canvas></canvas><canvas></canvas>
+<output></output><output></output></div>
+<div class="scenes"><b></b>
+<canvas></canvas><canvas></canvas></div>
+<div class="controls">
+<div class="group">
+<button id="play">Ⅱ　일시정지</button>
+<button id="prev">‹ 이전 컷</button><button id="next">다음 컷 ›</button>
+</div>
+<div class="group">
+<button id="slow" aria-pressed="false">0.5배속</button>
+<button id="wind" aria-pressed="false">바람</button>
+<button id="rest" aria-pressed="false">멈춰 서기</button>
+</div>
+</div>
+</section>
+<footer><span id="note"></span><a href="../../index.html">게임에서 걷기 ↗</a></footer>
+</main>
+<script><!-- player --></script>
+</html>

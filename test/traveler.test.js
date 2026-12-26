@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {settings} from '../src/world.js'
 import {PNG} from 'pngjs'
-import {facingFor,travelerFrame, columns, frameSize, idleColumns, idleDuration, rows, footMargin} from '../src/traveler-animation.js'
+import {facingFor,travelerFrame,walkingMotion,columns, frameSize, idleColumns, idleDuration, rows, footMargin} from '../src/traveler-animation.js'
 
 const load=name=>PNG.sync.read(readFileSync(new URL('../assets/'+name+'.png',import.meta.url)))
 const atlas=load('lune-motion')
@@ -47,6 +47,26 @@ test('blink, skyward glance at six seconds, return and repeat',()=>{
   for(let face=0;face<rows;face++)assert.notDeepEqual(tile(atlas,0,face),tile(atlas,6,face))
 })
 
+test('diagonal blinks preserve hair and cheeks and the raised gaze moves as a unit',()=>{
+  for(const [face,boxes] of [[1,[[31,30,5,4],[38,29,3,4]]],[7,[[25,27,3,4],[31,28,4,4]]]]){
+    const px=(data,x,y)=>data.readUInt32BE(4*(64*y+x))
+    const open=tile(atlas,1,face)
+    for(const col of [2,3]){
+      const blink=tile(atlas,col,face)
+      for(let y=0;y<64;y++)for(let x=0;x<64;x++){
+        if(!boxes.some(([u,v,w,h])=>x>=u && x<u+w && y>=v && y<v+h))
+          assert.equal(px(blink,x,y),px(open,x,y))
+      }
+    }
+    const gaze=tile(atlas,4,face)
+    for(let col=5;col<=7;col++){
+      const lifted=tile(atlas,col,face)
+      for(let y=24;y<=32;y++)for(let x=23;x<=41;x++)
+        assert.equal(px(gaze,x,y),px(lifted,x,y-(col-4)))
+    }
+  }
+})
+
 test('six walking frames follow distance with one footfall per step',()=>{
   const start=idleColumns
   assert.equal(columns,start+6)
@@ -66,11 +86,63 @@ test('each heading has six distinct strides and keeps the reference face during 
     for(let phase=0;phase<6;phase++){
       const data=tile(atlas,idleColumns+phase,face)
       frames.add(data.subarray(40*64*4).toString('base64'))
-      const y=25+[0,1,-1][phase%3]
+      const y=25+[0,0,-1][phase%3]
       assert.deepEqual(data.subarray(y*256,(y+9)*256),reference.subarray(25*256,34*256))
     }
     assert.equal(frames.size,6)
   }
+})
+
+test('new strides keep both boots out of the wind and limit head motion to one pixel',()=>{
+  for(let face=0;face<rows;face++)for(let phase=0;phase<6;phase++){
+    const calm=tile(atlas,idleColumns+phase,face)
+    const windy=tile(atlas,idleColumns+phase,face+3*rows)
+    assert.deepEqual(calm.subarray(56*256),windy.subarray(56*256))
+    const top=Math.floor(calm.findIndex(v=>v!==0)/256)
+    assert.ok(top===1||top===2)
+  }
+})
+
+test('rear diagonal braid tips trail in opposite directions and respond to a westward gust',()=>{
+  for(const face of [3,5]){
+    const root=face===3?38:26
+    const tip=(phase,wind)=>{
+      const data=tile(atlas,idleColumns+phase,face+rows*wind)
+      const y=45+[-1,0,0][phase%3]
+      const xs=[]
+      for(let x=root-10;x<=root+10;x++){
+        const rgba=data.readUInt32BE((y*64+x)*4)
+        if([0xccb1d2ff,0xab8abbff,0x8d6aa2ff].includes(rgba))xs.push(x)
+      }
+      assert.ok(xs.length)
+      return xs.reduce((s,x)=>s+x,0)/xs.length
+    }
+    const calm=Array.from({length:6},(_,i)=>tip(i,0))
+    const windy=Array.from({length:6},(_,i)=>tip(i,3))
+    const average=a=>a.reduce((sum,n)=>sum+n,0)/a.length
+    assert.ok((average(calm)-root)*(face===3?-1:1)>.5)
+    assert.ok(average(windy)<average(calm)-.5)
+    assert.ok(Math.max(...calm)-Math.min(...calm)>1)
+  }
+})
+
+test('stopping settles silently, walking resumes promptly, footfalls track contact poses',()=>{
+  const motion=walkingMotion()
+  assert.deepEqual(motion(0,0),{frame:0,step:false})
+  let contacts=0
+  for(let i=1;i<=120;i++){
+    const pose=motion(settings.speed/60,i/60)
+    if(pose.step){
+      contacts++
+      assert.ok([8,11].includes(pose.frame))
+    }
+  }
+  assert.equal(contacts,6)
+  assert.deepEqual(motion(0,2.01),{frame:9,step:false})
+  assert.deepEqual(motion(0,2.14),{frame:0,step:false})
+  assert.deepEqual(motion(.03,2.15),{frame:9,step:false})
+  motion(0,2.16)
+  assert.equal(motion(.03,2.18).frame,9)
 })
 
 test('drag directions wrap around the front and stay stable near boundaries and at rest',()=>{

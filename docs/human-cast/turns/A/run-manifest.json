@@ -1,0 +1,100 @@
+{
+  "reference": {
+    "source_type": "file",
+    "source": "../../art/04.png",
+    "used_for_generation": true,
+    "identity_notes": [
+      "plum crescent hat with hanging star",
+      "lavender braids",
+      "gold star on back",
+      "rounded cheeks"
+    ]
+  },
+  "scope": {
+    "sizes": [
+      64
+    ],
+    "actions": [
+      "idle"
+    ],
+    "directions": [
+      "south-east",
+      "east",
+      "north-east",
+      "north-west",
+      "west",
+      "south-west"
+    ],
+    "frames": 1
+  },
+  "locked": [
+    "south",
+    "north"
+  ],
+  "generation": {
+    "method": "imagegen",
+    "procedural": false,
+    "text_only": false,
+    "imported_contact_sheet": false,
+    "imagegen_output_path": "source/idle-south-east.png"
+  },
+  "strips": [
+    {
+      "cell": 64,
+      "direction": "south-east",
+      "action": "idle",
+      "method": "imagegen",
+      "imagegen_output_path": "source/idle-south-east.png",
+      "source_path": "64/generated/idle-south-east.png",
+      "prompt_path": "64/prompts/idle-south-east.txt"
+    },
+    {
+      "cell": 64,
+      "direction": "east",
+      "action": "idle",
+      "method": "imagegen",
+      "imagegen_output_path": "source/idle-east.png",
+      "source_path": "64/generated/idle-east.png",
+      "prompt_path": "64/prompts/idle-east.txt"
+    },
+    {
+      "cell": 64,
+      "direction": "north-east",
+      "action": "idle",
+      "method": "imagegen",
+      "imagegen_output_path": "source/idle-north-east.png",
+      "source_path": "64/generated/idle-north-east.png",
+      "prompt_path": "64/prompts/idle-north-east.txt"
+    },
+    {
+      "cell": 64,
+      "direction": "north-west",
+      "action": "idle",
+      "method": "imagegen",
+      "imagegen_output_path": "source/idle-north-west.png",
+      "source_path": "64/generated/idle-north-west.png",
+      "prompt_path": "64/prompts/idle-north-west.txt"
+    },
+    {
+      "cell": 64,
+      "direction": "west",
+      "action": "idle",
+      "method": "imagegen",
+      "imagegen_output_path": "source/idle-west.png",
+      "source_path": "64/generated/idle-west.png",
+      "prompt_path": "64/prompts/idle-west.txt"
+    },
+    {
+      "cell": 64,
+      "direction": "south-west",
+      "action": "idle",
+      "method": "imagegen",
+      "imagegen_output_path": "source/idle-south-west.png",
+      "source_path": "64/generated/idle-south-west.png",
+      "prompt_path": "64/prompts/idle-south-west.txt"
+    }
+  ],
+  "visual_review": {
+    "path": "64/qa/visual-review.json"
+  }
+}

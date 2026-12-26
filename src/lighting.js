@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {settings} from './world.js'
+import {distance,footLine} from './camera.js'
 
 // Shared by the terrain, vegetation and traveler. Light comes from upper left.
 // sun = key strength, cast length in metres, cast opacity, contact strength.
@@ -61,13 +63,14 @@ const compose=`
   void main(){
     vec3 base=texture2D(image,v).rgb;
     vec4 blur=texture2D(soft,v);
-    float z=mix(clipRange.x,clipRange.y,texture2D(zMap,v).r)-focusDepth;
+    float depth=clipRange.x*clipRange.y/(clipRange.y-texture2D(zMap,v).r*(clipRange.y-clipRange.x));
+    float z=depth-focusDepth;
     float distanceToFocus=abs(z)*(z<0.?2.35:1.);
     float coc=smoothstep(focus.x,focus.y,distanceToFocus)*focus.z;
     vec3 c=mix(base,blur.rgb,coc);
     float luma=dot(c,vec3(.26,.64,.1));
     float farMist=smoothstep(3.,15.,z);
-    vec2 p=(v-vec2(.5,.267))*worldSize+origin;
+    vec2 p=(v-vec2(.5,${footLine}))*worldSize*(depth/${distance.toFixed(1)})+origin;
     float beam=shafts(p)*air.x*pow(v.y,1.35);
     float sun=1.-smoothstep(.0,.85,length((v-vec2(.18,1.06))*vec2(.92,1.25)));
     // Cool shade and clear water under peach light. Keep the near plane crisp.
@@ -128,16 +131,16 @@ export function meadowRenderer(renderer,scene,camera,uniforms){
       small.setSize(w,h)
       temp.setSize(w,h)
       texel.value.set(1/width,1/height)
-      u.worldSize.value.set(camera.right-camera.left,camera.top-camera.bottom)
+      u.worldSize.value.set(settings.viewHeight*camera.aspect,settings.viewHeight)
       const step=Math.max(.56,height/1030)
       horizontal.uniforms.axis.value.set(step/w,0)
       vertical.uniforms.axis.value.set(0,step/h)
     },
-    render(focusDepth,groundY){
+    render(focusDepth,groundY,center){
       u.focusDepth.value=focusDepth
       const angle=-camera.rotation.x
       u.origin.value.set(uniforms.player.value.x,
-        uniforms.player.value.y*Math.sin(angle)+groundY*Math.cos(angle))
+        center*Math.sin(angle)+groundY*Math.cos(angle))
       renderer.setRenderTarget(target)
       renderer.render(scene,camera)
       draw(down,small)

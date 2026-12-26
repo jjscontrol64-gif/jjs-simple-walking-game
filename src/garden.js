@@ -4,15 +4,11 @@ import {mist} from './terrain.js'
 import {windGLSL} from './wind.js'
 import {bank,streamWidth,riverDistance,pathDistance,height,random,clamp,shade,tree,west,bounds} from './world.js'
 
-export function garden(scene,uniforms){
-  const {canvas,cells}=makeAtlas(),atlas=new T.CanvasTexture(canvas)
-  atlas.flipY=false
-  atlas.magFilter=atlas.minFilter=T.NearestFilter
-  atlas.generateMipmaps=false
-  const rand=random(73),plants=[],shadows=[],oak=[]
+// Use the very same seeded placements for drawing, navigation and route tests.
+export function placeGarden(){
+  const rand=random(73),plants=[],shadows=[],oak=[],rigid=[],obstacles=[tree]
   function add(id,x,s,size,sway=0,tint=1,dy=0,group=plants){
-    const uv=cells[id]
-    group.push({x,s,y:height(x,s)+dy,w:size*uv[2]/uv[3],h:size,uv,sway,
+    group.push({id,x,s,y:height(x,s)+dy,h:size,sway,
       tint:tint*(1-.33*shade(x,s)),flip:id!==25 && rand()<.5?-1:1})
   }
   function shadow(x,s,w){
@@ -23,7 +19,10 @@ export function garden(scene,uniforms){
     shadow(x,s,size*1.9)
   }
   function stone(x,s,size){
-    add(6+Math.floor(rand()*4),x,s,size,0,.91+rand()*.14,.015)
+    add(6+Math.floor(rand()*4),x,s,size,0,.91+rand()*.14,.015,rigid)
+    // The footprint includes clearance for the traveler's boots.
+    if(size>=.42 && x<bank(s) && s>=bounds.south-1 && s<=bounds.north+1)
+      obstacles.push({x,s,radius:size*.53+.17})
     if(size>.3)shadow(x,s,size*1.7)
   }
   // Uneven patches leave gaps in the grass, including in the flower meadow.
@@ -68,12 +67,15 @@ export function garden(scene,uniforms){
       const xx=x+rand()*4-2,ss=s+rand()*3-1.5
       if(riverDistance(xx,ss)<1)continue
       add(26+Math.floor(rand()*3),xx,ss,2.6+rand()*3,.028,.86+rand()*.15,-.04,oak)
+      obstacles.push({x:xx,s:ss,radius:.36})
       shadow(xx+.24,ss,3.3)
       bush(xx-.45,ss,.81)
     }
   }
   oak.sort((a,b)=>b.s-a.s)
-  add(25,-1.64,.06,1.18);shadow(-1.64,.06,.84)
+  const sign={x:-1.64,s:.06,radius:.39}
+  obstacles.push(sign)
+  add(25,sign.x,sign.s,1.18,0,1,0,rigid);shadow(sign.x,sign.s,.84)
   // Scenery extends beyond all playable edges, so portrait and landscape share a map.
   for(let s=-24;s<42;s+=.82) {
     bush(west(s)-.83,s,1.2+rand())
@@ -97,6 +99,16 @@ export function garden(scene,uniforms){
     const s=-10+rand()*29
     bush(bank(s)+streamWidth(s)+1.7+rand()*3,s,.8+rand()*.76)
   }
+  return {plants,shadows,oak,rigid,obstacles}
+}
+
+export function garden(scene,uniforms){
+  const {canvas,cells}=makeAtlas(),atlas=new T.CanvasTexture(canvas)
+  atlas.flipY=false
+  atlas.magFilter=atlas.minFilter=T.NearestFilter
+  atlas.generateMipmaps=false
+  const {plants,shadows,oak,rigid,obstacles}=placeGarden()
+  uniforms.trail={value:new T.Vector2()}
   function batch(list,layer){
     const meshGeo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry())
     meshGeo.instanceCount=list.length
@@ -104,15 +116,15 @@ export function garden(scene,uniforms){
       meshGeo.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(list.flatMap(fn)),size))
     }
     attr('root',3,o=>[o.x,o.y,-o.s])
-    attr('picture',4,o=>o.uv)
-    attr('props',4,o=>[o.w*o.flip,o.h,o.sway,o.tint])
+    attr('picture',4,o=>cells[o.id])
+    attr('props',4,o=>[o.h*cells[o.id][2]/cells[o.id][3]*o.flip,o.h,o.sway,o.tint])
     const mat=new T.ShaderMaterial({
       uniforms:{...uniforms,atlas:{value:atlas}},
       transparent:layer!==0,depthWrite:layer!==1,
       side:T.DoubleSide,forceSinglePass:true,
       defines:{LAYER:layer},
       vertexShader:windGLSL+`
-      uniform vec2 player;
+      uniform vec2 player,trail;
       attribute vec3 root;
       attribute vec4 picture,props;
       varying vec2 tex;
@@ -128,16 +140,26 @@ export function garden(scene,uniforms){
         #endif
         float flutter=sin(time*5.8+p.x*3.+p.y*1.7);
         float sway=props.z*(.07*sin(time*2.+p.x*2.+p.y*3.)-(.54+.09*flutter)*g);
-        float nearFoot=1.-smoothstep(.26,.87,distance(player,p));
         pt.x+=position.x*props.x+uv.y*uv.y*props.y*sway;
         opacity=1.;
         #if LAYER == 1
           pt.y+=position.y*props.y*.69;
           pt.z+=position.y*props.y*.9+.02;
         #else
-          float shrink=1.-nearFoot*.7*step(.1,props.z);
+          float shrink=1.;
           #if LAYER == 0
-            shrink*=1.-.55*nearFoot;
+            // The tips part around the boots, then spring back after they pass.
+            vec2 delta=p-player;
+            float press=1.-smoothstep(.18,.78,length(delta));
+            if(props.z>.1){
+              vec2 behind=p-trail;
+              float wake=.85*(1.-smoothstep(.12,.72,length(behind)));
+              float bend=max(press,wake)*(props.z>1.?.58:1.);
+              vec2 away=mix(delta,behind,.4);
+              vec2 tip=away*inversesqrt(.025+dot(away,away));
+              pt.xy+=vec2(tip.x,.48*tip.y)*bend*uv.y*uv.y*props.y*.78;
+              shrink-=bend*.62;
+            }else shrink-=press*.14;
           #endif
           pt.y+=props.y*uv.y*(1.-.18*abs(sway))*shrink;
           // Tilt the flower head with its stem instead of shearing the petals.
@@ -173,8 +195,10 @@ export function garden(scene,uniforms){
     const obj=new T.Mesh(meshGeo,mat)
     // Only the DOF pass needs canopy depth. Preserve original particle visibility.
     if(layer===2)obj.onBeforeRender=()=>{mat.depthWrite=uniforms.sun.value.x>0}
-    obj.frustumCulled=false;obj.renderOrder=layer
+    // Draw hard props after the traveler, testing against the depth at her feet.
+    obj.frustumCulled=false;obj.renderOrder=layer===3?6:layer
     scene.add(obj)
   }
-  batch(plants,0);batch(shadows,1);batch(oak,2)
+  batch(plants,0);batch(shadows,1);batch(oak,2);batch(rigid,3)
+  return {obstacles,flowers:plants.filter(o=>o.id>=18 && o.id<=23)}
 }

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>같은 길, 두 카메라 · 바람이 지나는 풀밭</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#203f35;background:#f7f4e9;font:15px/1.5 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;--green:#1a473b}
+body{margin:0}
+main{width:min(1284px,calc(100% - 56px),max(860px,calc(103.4svh + 105px)));margin:auto;padding:24px 0}
+header,.links,.controls,.row,.modes,.brand{display:flex;align-items:center;gap:9px}
+header,.controls,.row{justify-content:space-between}
+header{margin-bottom:18px}
+.sprite{background:url(../../assets/lune-a.png) 0 0/800% 100%;image-rendering:pixelated;width:56px;height:56px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(21px,2.2vw,29px);letter-spacing:-.055em;line-height:1.25}
+small,.eyebrow{font-size:12px;font-weight:600;color:#647368}
+button,a{appearance:none;background:transparent;color:inherit;font:600 14px system-ui;cursor:pointer;border:1px solid #cbd2c6;border-radius:10px;text-decoration:none;padding:0 14px;min-height:41px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+a.primary,#play,.modes button[aria-pressed=true]{background:var(--green);color:#fffdee;border-color:var(--green)}
+button:hover,a:hover{border-color:#527864;background-color:#e6ecdd}
+button:focus-visible,a:focus-visible,input:focus-visible,.frame:focus-visible{outline:3px solid #d78a44;outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 294px;gap:30px}
+.film{min-width:0}
+.frame{width:100%;aspect-ratio:960/928;overflow:hidden;border-radius:16px;background:#192f2a;cursor:pointer;box-shadow:0 5px 20px #17271f15;position:relative}
+video{width:100%;display:block;pointer-events:none}
+.frame[data-mode=a] video,.frame[data-mode=b] video{width:200%}
+.frame[data-mode=b] video{transform:translateX(-50%)}
+.frame:not([data-mode=both]){width:50%;margin:auto;aspect-ratio:480/928}
+.track{margin:10px 0 4px;display:flex;align-items:center;gap:12px;font:600 13px system-ui;font-variant-numeric:tabular-nums}
+input{flex:1;min-width:0;margin:0;height:24px;cursor:pointer;accent-color:#2c624b}
+.controls{gap:6px}
+.controls button{font-size:13px;padding:0 12px}
+#play{min-width:86px}
+#slow[aria-pressed=true]{background:#f6dfab;border-color:#d3ac65}
+.keys{font-size:12px;color:#68776b;margin-left:auto}
+aside{align-self:center}
+h2{font-size:15px;letter-spacing:-.03em}
+.modes{gap:3px;background:#e8e8db;padding:4px;border-radius:12px;margin:10px 0 22px}
+.modes button{flex:1;padding:0 7px;font-size:13px;border-color:transparent;min-height:37px}
+nav{display:grid;gap:4px;margin:10px 0 18px}
+nav button{background:transparent;border:1px solid transparent;padding:0 12px;justify-content:flex-start;gap:17px;min-height:44px}
+nav b{color:#67766a;font-size:12px;font-variant-numeric:tabular-nums;font-weight:500}
+nav button[aria-current=true]{background:#f5e6c4;border-color:#e7d5ae;color:#4e381c}
+nav button[aria-current=true] b{color:#805520}
+.note{border-top:1px solid #d8dbce;padding:16px 2px 0}
+.note p{font-size:14px;line-height:1.75;color:#40594e;margin-top:6px;min-height:5.25em}
+.meta{margin:14px 0 0;color:#647568;font-size:12px}
+@media(max-width:920px) and (min-height:541px), (max-width:689px){
+  main{width:min(680px,94%);padding:15px 0 28px}
+  .layout{display:flex;flex-direction:column;gap:20px}
+  aside{width:100%}
+  .links{gap:6px}.links a{font-size:12px;padding:0 9px}
+  .keys{display:none}#slow{margin-left:auto}
+  .frame:not([data-mode=both]){width:min(100%,36svh)}
+  nav{grid-template-columns:1fr 1fr}
+  .modes{margin:8px 0 16px}
+  .sprite{width:44px;height:44px}.brand{gap:5px}
+  .note p{min-height:3em}
+}
+@media(min-width:690px) and (max-height:540px){
+  main{width:min(96%,calc(104svh + 262px));padding:8px 0}
+  header{margin-bottom:7px}
+  .layout{grid-template-columns:minmax(0,1fr) 312px;gap:18px}
+  .keys,.meta,.sprite,.eyebrow,.brand small,aside>h2{display:none}
+  h1{font-size:19px}
+  button,a,.controls button,.modes button{font-size:12px;padding:0 7px;min-height:32px}
+  #play{min-width:66px}#slow{margin-left:auto}
+  nav{grid-template-columns:1fr 1fr;margin:0 0 9px}
+  nav button{gap:8px;min-height:30px}
+  .note{padding-top:6px}.note p{font-size:12px;line-height:1.45}
+  .modes{margin:0 0 8px}
+  .track{margin:2px 0}
+}
+@media(max-width:560px){
+  header{margin-bottom:12px;gap:3px}
+  .links{flex-direction:column;gap:3px}
+  .links a{min-height:31px;font-size:11px}
+  .controls button{padding:0 9px;font-size:12px}
+  #play{min-width:74px}
+  nav button{font-size:13px;gap:9px;padding:0 5px}
+  .frame{border-radius:10px}
+  .frame:not([data-mode=both]){width:min(100%,34svh)}
+}
+@media(max-width:360px){.sprite{display:none}.controls button{padding:0 6px}}
+</style>
+<main>
+  <header>
+    <div class="brand"><div class="sprite"></div><div><small>바람이 지나는 풀밭</small><h1>같은 길, 두 카메라</h1></div></div>
+    <div class="links"><a href="study.html?camera=a" target="_blank">A로 걷기 ↗</a><a class="primary" href="study.html" target="_blank">B로 걷기 ↗</a></div>
+  </header>
+  <div class="layout">
+    <div class="film">
+      <div class="frame" data-mode="both" tabindex="0" role="button" aria-label="비교 영상 재생 또는 일시정지">
+        <video src="walk.mp4" muted autoplay playsinline loop preload="auto" aria-label="왼쪽은 현재 버전, 오른쪽은 개선 시안입니다. 루네가 큰 나무와 꽃길을 같은 속도로 걷습니다."></video>
+      </div>
+      <div class="track"><output id="now">00.00</output><input aria-label="재생 위치" type="range" min="0" max="943" value="0" step="1"><span>29.50초</span></div>
+      <div class="controls">
+        <button id="play">재생</button>
+        <button id="prev">‹ 이전 컷</button><button id="next">다음 컷 ›</button>
+        <span class="keys">스페이스로 멈춤 · ← → 한 컷씩</span>
+        <button id="slow" aria-pressed="false">0.5배속</button>
+      </div>
+    </div>
+    <aside>
+      <h2>비교 방식</h2>
+      <div class="modes" aria-label="비교 방식">
+        <button data-view="both" aria-pressed="true">나란히</button>
+        <button data-view="a" aria-pressed="false">A 현재</button>
+        <button data-view="b" aria-pressed="false">B 시안</button>
+      </div>
+      <h2>산책 구간</h2>
+      <nav aria-label="구간 바로가기">
+        <button data-at="0"><b>00.0</b>큰 나무로</button>
+        <button data-at="5.125"><b>05.1</b>나무 아래</button>
+        <button data-at="5.875"><b>05.9</b>갈림길로</button>
+        <button data-at="11"><b>11.0</b>왼쪽 꽃길</button>
+        <button data-at="16.875"><b>16.9</b>멈춰 서기</button>
+        <button data-at="25.4375"><b>25.4</b>아래쪽 풀밭</button>
+      </nav>
+      <div class="note"><h2>이 장면에서 볼 점</h2><p id="hint"></p></div>
+      <p class="meta">두 화면 모두 35° · 초속 1.8m · 초당 32컷<br>비교용 A와 B는 갈림길에서 출발합니다. 본편은 B 카메라로 남쪽 흙길에서 시작합니다.</p>
+    </aside>
+  </div>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const film=$('video'),frame=$('.frame'),track=$('input'),play=$('#play')
+const cues=[...document.querySelectorAll('nav button')]
+const notes=[
+  '모자 꼭대기부터 발끝까지의 높이를 비교해 보세요. B에서는 루네의 키가 덜 변하고 큰 나무가 더 빠르게 다가옵니다.',
+  '잠깐 멈춘 뒤 A와 B를 번갈아 보세요. 나무 꼭대기 위로 보이는 언덕과 루네의 발밑 여백이 달라집니다.',
+  '나무에서 멀어질 때 화면 아래에 다시 나타나는 간판과 바위의 움직임을 따라가 보세요.',
+  '갈림길에서 다시 출발합니다. 가까운 흰 꽃과 뒤편 숲이 옆으로 지나가는 속도를 비교해 보세요.',
+  '루네가 눈을 깜빡이고 하늘을 봅니다. A와 B를 전환하면 같은 자세에서 주변 꽃과 루네의 크기를 볼 수 있습니다.',
+  '루네가 화면 아래로 걸을 때 발밑에 남은 공간과 전경의 풀이 사라지는 시점을 비교해 보세요.'
+]
+let last=-1
+function update(){
+  const t=film.currentTime
+  track.value=Math.floor(t*32+.0001)
+  $('#now').value=t.toFixed(2).padStart(5,'0')
+  const i=cues.findLastIndex(b=>+b.dataset.at<=t+.00001)
+  if(i!==last){
+    cues.forEach((b,j)=>b.setAttribute('aria-current',String(i===j)))
+    $('#hint').textContent=notes[i]
+    last=i
+  }
+}
+function toggle(){if(film.paused)film.play();else film.pause()}
+function step(d){
+  film.pause()
+  film.currentTime=(+track.value+d+944)%944/32
+  update()
+}
+frame.onclick=play.onclick=toggle
+film.onplay=()=>play.textContent='일시정지'
+film.onpause=()=>play.textContent='재생'
+film.onseeking=film.onseeked=update
+film.onerror=()=>$('#hint').textContent='같은 폴더에 있는 walk.mp4를 열 수 없습니다.'
+track.oninput=()=>{film.pause();film.currentTime=+track.value/32;update()}
+$('#prev').onclick=()=>step(-1)
+$('#next').onclick=()=>step(1)
+$('#slow').onclick=e=>{
+  film.playbackRate=film.playbackRate===1?.5:1
+  e.currentTarget.setAttribute('aria-pressed',String(film.playbackRate===.5))
+}
+for(const b of cues)b.onclick=()=>{film.currentTime=+b.dataset.at;update()}
+const modes=document.querySelectorAll('.modes button')
+for(const b of modes)b.onclick=()=>{
+  frame.dataset.mode=b.dataset.view
+  modes.forEach(m=>m.setAttribute('aria-pressed',String(m===b)))
+}
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return
+  if(e.code==='Space' && !e.target.matches('button,a')){e.preventDefault();toggle()}
+  if(e.code==='Enter' && e.target===frame)toggle()
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
+})
+function clock(){if(!film.paused)update();requestAnimationFrame(clock)}
+update();clock()
+</script>
+</html>

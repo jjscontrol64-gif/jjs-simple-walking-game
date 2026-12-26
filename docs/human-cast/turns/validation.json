@@ -1,0 +1,732 @@
+{
+  "ok": true,
+  "file": "C:\\Works\\Game\\jjs-simple-walking-game\\docs\\human-cast\\turns\\turns.png",
+  "width": 512,
+  "height": 192,
+  "errors": [],
+  "warnings": [],
+  "cells": [
+    {
+      "row": 0,
+      "row_name": "A",
+      "column": 0,
+      "nontransparent_pixels": 1447,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        12,
+        2,
+        54,
+        60
+      ]
+    },
+    {
+      "row": 0,
+      "row_name": "A",
+      "column": 1,
+      "nontransparent_pixels": 1350,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        10,
+        2,
+        51,
+        60
+      ]
+    },
+    {
+      "row": 0,
+      "row_name": "A",
+      "column": 2,
+      "nontransparent_pixels": 1239,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        9,
+        2,
+        51,
+        60
+      ]
+    },
+    {
+      "row": 0,
+      "row_name": "A",
+      "column": 3,
+      "nontransparent_pixels": 1268,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        13,
+        2,
+        52,
+        60
+      ]
+    },
+    {
+      "row": 0,
+      "row_name": "A",
+      "column": 4,
+      "nontransparent_pixels": 1449,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        10,
+        2,
+        52,
+        60
+      ]
+    },
+    {
+      "row": 0,
+      "row_name": "A",
+      "column": 5,
+      "nontransparent_pixels": 1263,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        16,
+        2,
+        55,
+        60
+      ]
+    },
+    {
+      "row": 0,
+      "row_name": "A",
+      "column": 6,
+      "nontransparent_pixels": 1201,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        16,
+        2,
+        58,
+        60
+      ]
+    },
+    {
+      "row": 0,
+      "row_name": "A",
+      "column": 7,
+      "nontransparent_pixels": 1331,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        15,
+        2,
+        56,
+        60
+      ]
+    },
+    {
+      "row": 1,
+      "row_name": "B",
+      "column": 0,
+      "nontransparent_pixels": 1447,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        12,
+        2,
+        54,
+        60
+      ]
+    },
+    {
+      "row": 1,
+      "row_name": "B",
+      "column": 1,
+      "nontransparent_pixels": 1437,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        10,
+        2,
+        52,
+        60
+      ]
+    },
+    {
+      "row": 1,
+      "row_name": "B",
+      "column": 2,
+      "nontransparent_pixels": 1280,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        10,
+        2,
+        52,
+        60
+      ]
+    },
+    {
+      "row": 1,
+      "row_name": "B",
+      "column": 3,
+      "nontransparent_pixels": 1451,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        10,
+        2,
+        52,
+        60
+      ]
+    },
+    {
+      "row": 1,
+      "row_name": "B",
+      "column": 4,
+      "nontransparent_pixels": 1449,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        10,
+        2,
+        52,
+        60
+      ]
+    },
+    {
+      "row": 1,
+      "row_name": "B",
+      "column": 5,
+      "nontransparent_pixels": 1451,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        12,
+        2,
+        54,
+        60
+      ]
+    },
+    {
+      "row": 1,
+      "row_name": "B",
+      "column": 6,
+      "nontransparent_pixels": 1280,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        12,
+        2,
+        54,
+        60
+      ]
+    },
+    {
+      "row": 1,
+      "row_name": "B",
+      "column": 7,
+      "nontransparent_pixels": 1437,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        12,
+        2,
+        54,
+        60
+      ]
+    },
+    {
+      "row": 2,
+      "row_name": "C",
+      "column": 0,
+      "nontransparent_pixels": 1447,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        12,
+        2,
+        54,
+        60
+      ]
+    },
+    {
+      "row": 2,
+      "row_name": "C",
+      "column": 1,
+      "nontransparent_pixels": 1389,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        10,
+        2,
+        53,
+        60
+      ]
+    },
+    {
+      "row": 2,
+      "row_name": "C",
+      "column": 2,
+      "nontransparent_pixels": 1300,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        10,
+        2,
+        53,
+        60
+      ]
+    },
+    {
+      "row": 2,
+      "row_name": "C",
+      "column": 3,
+      "nontransparent_pixels": 1417,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        10,
+        2,
+        53,
+        60
+      ]
+    },
+    {
+      "row": 2,
+      "row_name": "C",
+      "column": 4,
+      "nontransparent_pixels": 1449,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        10,
+        2,
+        52,
+        60
+      ]
+    },
+    {
+      "row": 2,
+      "row_name": "C",
+      "column": 5,
+      "nontransparent_pixels": 1417,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        11,
+        2,
+        54,
+        60
+      ]
+    },
+    {
+      "row": 2,
+      "row_name": "C",
+      "column": 6,
+      "nontransparent_pixels": 1300,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        11,
+        2,
+        54,
+        60
+      ]
+    },
+    {
+      "row": 2,
+      "row_name": "C",
+      "column": 7,
+      "nontransparent_pixels": 1389,
+      "edge_pixels": 0,
+      "chroma_residue_pixels": 0,
+      "bbox": [
+        11,
+        2,
+        54,
+        60
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "row": 0,
+      "row_name": "A",
+      "frame_diffs": [
+        0.11146,
+        0.07213,
+        0.098,
+        0.07717,
+        0.10484,
+        0.0882,
+        0.07245
+      ],
+      "bbox_shift": 7.0,
+      "cells": [
+        {
+          "row": 0,
+          "row_name": "A",
+          "column": 0,
+          "nontransparent_pixels": 1447,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            12,
+            2,
+            54,
+            60
+          ]
+        },
+        {
+          "row": 0,
+          "row_name": "A",
+          "column": 1,
+          "nontransparent_pixels": 1350,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            10,
+            2,
+            51,
+            60
+          ]
+        },
+        {
+          "row": 0,
+          "row_name": "A",
+          "column": 2,
+          "nontransparent_pixels": 1239,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            9,
+            2,
+            51,
+            60
+          ]
+        },
+        {
+          "row": 0,
+          "row_name": "A",
+          "column": 3,
+          "nontransparent_pixels": 1268,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            13,
+            2,
+            52,
+            60
+          ]
+        },
+        {
+          "row": 0,
+          "row_name": "A",
+          "column": 4,
+          "nontransparent_pixels": 1449,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            10,
+            2,
+            52,
+            60
+          ]
+        },
+        {
+          "row": 0,
+          "row_name": "A",
+          "column": 5,
+          "nontransparent_pixels": 1263,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            16,
+            2,
+            55,
+            60
+          ]
+        },
+        {
+          "row": 0,
+          "row_name": "A",
+          "column": 6,
+          "nontransparent_pixels": 1201,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            16,
+            2,
+            58,
+            60
+          ]
+        },
+        {
+          "row": 0,
+          "row_name": "A",
+          "column": 7,
+          "nontransparent_pixels": 1331,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            15,
+            2,
+            56,
+            60
+          ]
+        }
+      ]
+    },
+    {
+      "row": 1,
+      "row_name": "B",
+      "frame_diffs": [
+        0.09463,
+        0.06547,
+        0.06595,
+        0.04757,
+        0.08984,
+        0.06595,
+        0.06536
+      ],
+      "bbox_shift": 2.0,
+      "cells": [
+        {
+          "row": 1,
+          "row_name": "B",
+          "column": 0,
+          "nontransparent_pixels": 1447,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            12,
+            2,
+            54,
+            60
+          ]
+        },
+        {
+          "row": 1,
+          "row_name": "B",
+          "column": 1,
+          "nontransparent_pixels": 1437,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            10,
+            2,
+            52,
+            60
+          ]
+        },
+        {
+          "row": 1,
+          "row_name": "B",
+          "column": 2,
+          "nontransparent_pixels": 1280,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            10,
+            2,
+            52,
+            60
+          ]
+        },
+        {
+          "row": 1,
+          "row_name": "B",
+          "column": 3,
+          "nontransparent_pixels": 1451,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            10,
+            2,
+            52,
+            60
+          ]
+        },
+        {
+          "row": 1,
+          "row_name": "B",
+          "column": 4,
+          "nontransparent_pixels": 1449,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            10,
+            2,
+            52,
+            60
+          ]
+        },
+        {
+          "row": 1,
+          "row_name": "B",
+          "column": 5,
+          "nontransparent_pixels": 1451,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            12,
+            2,
+            54,
+            60
+          ]
+        },
+        {
+          "row": 1,
+          "row_name": "B",
+          "column": 6,
+          "nontransparent_pixels": 1280,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            12,
+            2,
+            54,
+            60
+          ]
+        },
+        {
+          "row": 1,
+          "row_name": "B",
+          "column": 7,
+          "nontransparent_pixels": 1437,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            12,
+            2,
+            54,
+            60
+          ]
+        }
+      ]
+    },
+    {
+      "row": 2,
+      "row_name": "C",
+      "frame_diffs": [
+        0.10138,
+        0.04035,
+        0.06352,
+        0.05985,
+        0.09455,
+        0.06368,
+        0.04052
+      ],
+      "bbox_shift": 2.0,
+      "cells": [
+        {
+          "row": 2,
+          "row_name": "C",
+          "column": 0,
+          "nontransparent_pixels": 1447,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            12,
+            2,
+            54,
+            60
+          ]
+        },
+        {
+          "row": 2,
+          "row_name": "C",
+          "column": 1,
+          "nontransparent_pixels": 1389,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            10,
+            2,
+            53,
+            60
+          ]
+        },
+        {
+          "row": 2,
+          "row_name": "C",
+          "column": 2,
+          "nontransparent_pixels": 1300,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            10,
+            2,
+            53,
+            60
+          ]
+        },
+        {
+          "row": 2,
+          "row_name": "C",
+          "column": 3,
+          "nontransparent_pixels": 1417,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            10,
+            2,
+            53,
+            60
+          ]
+        },
+        {
+          "row": 2,
+          "row_name": "C",
+          "column": 4,
+          "nontransparent_pixels": 1449,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            10,
+            2,
+            52,
+            60
+          ]
+        },
+        {
+          "row": 2,
+          "row_name": "C",
+          "column": 5,
+          "nontransparent_pixels": 1417,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            11,
+            2,
+            54,
+            60
+          ]
+        },
+        {
+          "row": 2,
+          "row_name": "C",
+          "column": 6,
+          "nontransparent_pixels": 1300,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            11,
+            2,
+            54,
+            60
+          ]
+        },
+        {
+          "row": 2,
+          "row_name": "C",
+          "column": 7,
+          "nontransparent_pixels": 1389,
+          "edge_pixels": 0,
+          "chroma_residue_pixels": 0,
+          "bbox": [
+            11,
+            2,
+            54,
+            60
+          ]
+        }
+      ]
+    }
+  ]
+}

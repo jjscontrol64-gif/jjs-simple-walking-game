@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f4eb">
+<title>루네의 표정 연구 · 바람이 지나는 풀밭</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+main{max-width:1064px}
+#grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+header{gap:12px}
+.intro p{font-size:14px}
+.info .id,#num{color:#9c432c;font-weight:800;background:#faeedf;border-radius:6px;min-width:28px;text-align:center;padding:3px 4px}
+#art{margin-left:auto}
+.caption{flex-wrap:wrap}
+.faces{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:22px}
+.faces figure{margin:0;background:#ebe7d9;border-radius:12px;overflow:hidden}
+.faces figure:nth-child(n+4){background:#eee5f2}
+.faces span{display:block;aspect-ratio:32/21;background-size:400% auto;background-position:16.66667% 44.186%;background-repeat:no-repeat;image-rendering:pixelated}
+.faces figcaption{font-size:13px;font-weight:700;text-align:center;padding:8px 0}
+.faces figure:nth-child(2) span{background-position-y:32.558%}
+.faces figure:nth-child(n+4) figcaption{color:#5b3666}
+@media(max-width:780px){.faces{grid-template-columns:repeat(3,1fr);gap:6px}.faces figcaption{font-size:12px}}
+@media(max-width:780px){#grid{grid-template-columns:1fr}.caption{gap:6px}.caption span{width:100%}#art{margin-left:0;margin-right:auto}}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.6 12.7C-1.4 7.8 5.6.1 10.6 5.1L12 6.5l1.4-1.4c5-5 12 2.7 7 7.6Z"/></symbol>
+ <symbol id="chev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+ <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+</defs></svg>
+<main>
+<header>
+<div class="intro">
+<div class="brand"><svg viewBox="0 0 19 19" aria-hidden="true" shape-rendering="crispEdges"><path fill="#326243" d="M9 18v-7h2v3h2v-2h5v2h-2v2h-5v3H9v-2H5v-2H3v-2h4v2h2Z"/><path fill="#e59d32" d="M8 0h4v3h4v4h-2v3h-3v2H8v-2H5V7H3V3h5Z"/><path fill="#fada69" d="M8 1h3v3h4v2h-3v3h-2V7H8v2H6V6H4V4h4Z"/><path fill="#75441c" d="M8 4h3v3H8z"/></svg>바람이 지나는 풀밭 <span> / </span> 별을 세는 마법사</div>
+<h1>루네의 표정 연구</h1>
+<p>눈과 입, 볼의 색을 비교해 보세요. 아래 풍경을 누르면 정면과 뒷모습이 크게 보여요.</p>
+</div>
+<div class="tools"><nav class="places" aria-label="배경 선택"></nav><button id="favorites" class="filter" aria-pressed="false"><svg><use href="#heart"/></svg>찜한 시안 <b id="count">0</b></button></div>
+</header>
+<section class="faces" aria-label="기존 세 캐릭터와 루네 시안의 얼굴 확대 비교">
+  <figure><span style="background-image:url(sprites/01.png)"></span><figcaption>04 · 루네</figcaption></figure>
+  <figure><span style="background-image:url(../sprites/11.png)"></span><figcaption>11 · 설아</figcaption></figure>
+  <figure><span style="background-image:url(../sprites/12.png)"></span><figcaption>12 · 마루</figcaption></figure>
+  <figure><span style="background-image:url(sprites/02.png)"></span><figcaption>A · 표정</figcaption></figure>
+  <figure><span style="background-image:url(sprites/03.png)"></span><figcaption>B · 도트</figcaption></figure>
+  <figure><span style="background-image:url(sprites/04.png)"></span><figcaption>C · 표정과 도트</figcaption></figure>
+</section>
+<section id="grid" aria-label="캐릭터 시안"></section>
+<div id="empty" hidden>하트를 눌러 마음에 드는 후보를 모아 보세요.<br><button id="all">전체 보기</button></div>
+<footer><span><a href="../index.html">열두 사람 보기</a> &nbsp; · &nbsp; 64 × 64 px &nbsp; · &nbsp; 정면과 후면 각 1컷</span><a href="cast.png" download>전체 시트 저장 ↓</a></footer>
+</main>
+<dialog aria-labelledby="who">
+<div class="top">
+<div class="title"><span id="num"></span><strong id="who"></strong><span id="role"></span></div>
+<button id="star" class="icon"><svg><use href="#heart"/></svg></button>
+<button id="close" class="icon" aria-label="닫기"><svg><use href="#cross"/></svg></button>
+</div>
+<div id="stage">
+<img id="still" alt="">
+<canvas hidden></canvas>
+<div class="paper" hidden><img id="unlit" alt="64픽셀 시안 정면과 뒷모습"></div>
+<button id="prev" class="icon arrow" aria-label="이전 시안"><svg><use href="#chev"/></svg></button>
+<button id="next" class="icon arrow" aria-label="다음 시안"><svg><use href="#chev"/></svg></button>
+</div>
+<div class="caption"><span id="note"></span><a id="art" target="_blank" rel="noopener">큰 원화 보기 ↗</a><a id="png" download>도트 저장 ↓</a></div>
+<div class="options"><nav class="places" aria-label="상세 배경 선택"></nav><nav class="modes" aria-label="시야 선택"><button>가까이</button><button>게임 시야</button><button>도트 원본</button></nav></div>
+<small id="status" hidden>이 브라우저에서는 게임에서 촬영한 정지 화면이 표시됩니다.</small>
+</dialog>
+<script src="scene.js"></script>
+<script src="gallery.js"></script>
+</body>
+</html>
