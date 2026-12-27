@@ -99,7 +99,11 @@ export function placeGarden(){
     const s=-10+rand()*29
     bush(bank(s)+streamWidth(s)+1.7+rand()*3,s,.8+rand()*.76)
   }
-  return {plants,shadows,oak,rigid,obstacles}
+  // Low cover beside the first walk and in the central meadow, for the rabbits.
+  // Added last so the seeded scenery above keeps its place.
+  for(const [x,s] of [[-2.1,-2.9],[1.9,-1.9],[-1.2,4.4]])bush(x,s,1)
+  const flowers=plants.filter(o=>o.id>=18 && o.id<=23)
+  return {plants,flowers,shadows,oak,rigid,obstacles}
 }
 
 export function garden(scene,uniforms){
@@ -107,7 +111,7 @@ export function garden(scene,uniforms){
   atlas.flipY=false
   atlas.magFilter=atlas.minFilter=T.NearestFilter
   atlas.generateMipmaps=false
-  const {plants,shadows,oak,rigid,obstacles}=placeGarden()
+  const placement=placeGarden(),{plants,shadows,oak,rigid}=placement
   uniforms.trail={value:new T.Vector2()}
   function batch(list,layer){
     const meshGeo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry())
@@ -200,5 +204,5 @@ export function garden(scene,uniforms){
     scene.add(obj)
   }
   batch(plants,0);batch(shadows,1);batch(oak,2);batch(rigid,3)
-  return {obstacles,flowers:plants.filter(o=>o.id>=18 && o.id<=23)}
+  return placement
 }

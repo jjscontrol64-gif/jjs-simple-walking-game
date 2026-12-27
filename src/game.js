@@ -8,6 +8,8 @@ import {facingFor,walkingMotion} from './traveler-animation.js'
 import {ambience} from './audio.js'
 import {air} from './air.js'
 import {walkingEffects} from './walking-effects.js'
+import {meadowLife} from './animals.js'
+import {animalView} from './animal-view.js'
 import {meadowRenderer} from './lighting.js'
 import {originalRenderer} from './original.js'
 import {windAt,travelerWind} from './wind.js'
@@ -62,18 +64,21 @@ async function run(){
     windPose:{value:new T.Vector3()}}
   const respond=travelerWind()
   const audio=ambience(document.querySelector('#sound'))
-  if(location.hash==='#debug'){
-    window.readTraveler=()=>({...p})
-    window.readPose=()=>uniforms.pose.value.toArray()
-  }
   const drawPerson=await traveler(scene,uniforms)
   const showTerrain=terrain(scene,uniforms)
-  const {obstacles,flowers}=garden(scene,uniforms)
+  const placement=garden(scene,uniforms),{obstacles,flowers}=placement
+  const life=meadowLife(placement),drawAnimals=animalView(scene,uniforms,life.actors)
   uniforms.trail.value.set(p.x,p.s)
   const effects=walkingEffects(scene,uniforms,flowers)
   air(scene,uniforms)
   const createView=ORIGINAL_VIEW ? originalRenderer : meadowRenderer
   const view=createView(renderer,scene,camera,uniforms)
+  if(location.hash==='#debug'){
+    window.readTraveler=()=>({...p})
+    window.readPose=()=>uniforms.pose.value.toArray()
+    window.readAnimals=()=>Object.fromEntries(['butterflies','birds','rabbits'].map(kind=>
+      [kind,life[kind].map(({x,s,lift,state,shown})=>({x,s,lift,state,shown}))]))
+  }
   controls()
   camera.rotation.x=-angle
   function resize(){
@@ -105,6 +110,8 @@ async function run(){
     effects(p,p.x-oldX,p.s-oldS,pose,wind)
     uniforms.windPose.value.fromArray(respond(wind,dt))
     drawPerson(p,pose.frame)
+    life.update(p,dt,uniforms.time.value)
+    drawAnimals()
     const ground=height(p.x,p.s)
     camY+=(ground-camY)*(1-Math.exp(-dt*6))
     offset=follow(offset,p.s-oldS)

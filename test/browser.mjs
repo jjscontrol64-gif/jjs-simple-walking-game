@@ -182,13 +182,24 @@ try {
   await page.waitForFunction(()=>window.readPose()[1]===3&&window.readPose()[0]>=8)
   await page.keyboard.up('d')
   await page.keyboard.up('w')
+  // From the opening view: one rabbit shows itself, then the bird on the
+  // signpost leaves as the traveler reaches the fork.
+  await page.reload()
+  await page.locator('#status').waitFor({state:'hidden'})
+  const animals=()=>page.evaluate(()=>window.readAnimals())
+  assert.ok((await animals()).birds.every(o=>o.state==='perch'))
+  await page.waitForFunction(()=>window.readAnimals().rabbits.some(o=>o.state==='sit'&&o.shown),null,{timeout:10000})
+  await page.keyboard.down('w')
+  await page.waitForFunction(()=>window.readAnimals().birds[0].state==='fly',null,{timeout:20000})
+  await page.keyboard.up('w')
+  await stopped()
   url.hash='bc'
   await page.goto(url.href)
   await page.reload()
   await page.locator('#status').waitFor({state:'hidden'})
   await assertPlayScreen()
   assert.deepEqual(errors,[])
-  console.log('PASS:',url.host || 'local HTML','eight directions, multi-touch, release, cancel, resize, WASD, arrows, blur, BGM playback, mix, mute, resume, restart and WebGL compilation')
+  console.log('PASS:',url.host || 'local HTML','eight directions, multi-touch, release, cancel, resize, WASD, arrows, blur, BGM playback, mix, mute, resume, animals, restart and WebGL compilation')
 } finally {
   await browser.close()
 }
