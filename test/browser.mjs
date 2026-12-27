@@ -187,6 +187,58 @@ try {
   await page.reload()
   await page.locator('#status').waitFor({state:'hidden'})
   await assertPlayScreen()
+  // Stand in for Safari, which is detected by navigator.audioSession, to check
+  // the media-stream output. Only an iPhone can confirm how it sounds.
+  const safari=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
+  safari.on('pageerror',e=>errors.push(e.message))
+  await safari.addInitScript(()=>{
+    Object.defineProperty(navigator,'audioSession',{value:{type:'auto'}})
+    const connect=AudioNode.prototype.connect
+    window.direct=[]
+    AudioNode.prototype.connect=function(target,...args){
+      if(target===this.context.destination)window.direct.push(this)
+      return connect.call(this,target,...args)
+    }
+    window.Audio=class extends Audio{
+      constructor(...args){super(...args);window.speaker=this}
+    }
+  })
+  await safari.goto(url.href)
+  await safari.locator('#status').waitFor({state:'hidden'})
+  await safari.locator('#sound').tap()
+  await safari.waitForFunction(()=>window.speaker && !speaker.paused && direct[0].context.state==='running')
+  assert.deepEqual(await safari.evaluate(()=>[navigator.audioSession.type,direct.length,direct[0].gain.value]),['ambient',1,0])
+  await safari.evaluate(()=>{
+    const ctx=new AudioContext()
+    window.heard=ctx.createAnalyser()
+    ctx.createMediaStreamSource(speaker.srcObject).connect(heard)
+  })
+  const heard=loud=>safari.waitForFunction(loud=>{
+    const data=new Float32Array(heard.fftSize)
+    heard.getFloatTimeDomainData(data)
+    return data.some(v=>Math.abs(v)>.001)===loud
+  },loud,{timeout:20000})
+  await heard(true)
+  const leave=()=>safari.evaluate(()=>window.dispatchEvent(new Event('pagehide')))
+  const parked=()=>safari.waitForFunction(()=>speaker.paused && direct[0].context.state==='suspended')
+  await leave()
+  await parked()
+  await heard(false)
+  await safari.evaluate(()=>window.dispatchEvent(new Event('pageshow')))
+  await heard(true)
+  // If Safari refuses to restart the element by itself, a tap must do it.
+  await leave()
+  await parked()
+  await safari.evaluate(()=>{
+    const play=speaker.play
+    speaker.play=()=>{speaker.play=play;return Promise.reject(new DOMException('','NotAllowedError'))}
+    window.dispatchEvent(new Event('pageshow'))
+  })
+  assert.equal(await safari.evaluate(()=>speaker.paused),true)
+  await safari.touchscreen.tap(100,240)
+  await heard(true)
+  await safari.locator('#sound').tap()
+  await parked()
   assert.deepEqual(errors,[])
   console.log('PASS:',url.host || 'local HTML','eight directions, multi-touch, release, cancel, resize, WASD, arrows, blur, BGM playback, mix, mute, resume, restart and WebGL compilation')
 } finally {

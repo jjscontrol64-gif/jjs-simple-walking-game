@@ -21,12 +21,31 @@ function volumeControl(ctx,id,output){
   return gain
 }
 
+// Before Safari 27.3, a starved AudioContext destination replays its last few
+// milliseconds as a ringing tone (WebKit bug 320149), typically while iOS sends
+// the page to the background. Media streams play silence instead, so WebKit
+// hears the mix through an audio element and the destination only gets silence.
+function streamOutput(ctx,output){
+  if(!navigator.audioSession || !ctx.createMediaStreamDestination)return null
+  // Keep respecting the silent switch and mixing with other apps.
+  navigator.audioSession.type='ambient'
+  const stream=ctx.createMediaStreamDestination(),silence=ctx.createGain()
+  silence.gain.value=0
+  output.connect(stream)
+  // A connected destination keeps the system's own background interruption.
+  output.connect(silence).connect(ctx.destination)
+  const speaker=new Audio()
+  speaker.srcObject=stream.stream
+  return speaker
+}
+
 // Local filtered noise, shared by the wind, running water and short footsteps.
 export function ambience(button) {
   const adjust=document.querySelector('#adjust'),mix=document.querySelector('#mix')
   const caption=document.querySelector('#track-name span')
   let ctx,buffer,water,wind,rustle,music,nature,active=false,started=false
-  let output,timer,away=false,revision=0
+  let output,speaker,timer,away=false,revision=0
+  const sounding=()=>ctx?.state==='running' && !speaker?.paused
   function fade(target,seconds){
     const gain=output.gain,now=ctx.currentTime
     const current=gain.value
@@ -42,11 +61,14 @@ export function ambience(button) {
       // Schedule silence on the audio clock even if the page's timers freeze.
       fade(0,.04)
       timer=setTimeout(()=>{
-        if(ticket===revision)ctx.suspend().catch(()=>{})
+        if(ticket!==revision)return
+        speaker?.pause()
+        ctx.suspend().catch(()=>{})
       },55)
       return
     }
-    ctx.resume().then(()=>{
+    // Both calls must stay synchronous to count as part of the user's gesture.
+    Promise.all([ctx.resume(),speaker?.play()]).then(()=>{
       if(ticket!==revision || ctx.state!=='running')return
       onRunning()
     }).catch(()=>{
@@ -55,7 +77,7 @@ export function ambience(button) {
     })
   }
   function onRunning(){
-    if(active && !away && !document.hidden){
+    if(active && !away && !document.hidden && sounding()){
       fade(1,.2)
       startMusic()
     }
@@ -67,7 +89,7 @@ export function ambience(button) {
   }
   function enter(){
     if(document.hidden)return
-    if(!away && ctx?.state==='running')return
+    if(!away && sounding())return
     away=false
     if(active)playback()
   }
@@ -78,7 +100,7 @@ export function ambience(button) {
   document.addEventListener('visibilitychange',()=>document.hidden?leave():enter())
   // A gesture can unlock Safari if it declined the automatic resume.
   document.addEventListener('pointerdown',()=>{
-    if(active && (away || ctx.state!=='running'))enter()
+    if(active && (away || !sounding()))enter()
   })
   function panel(open){
     mix.hidden=!open
@@ -125,7 +147,8 @@ export function ambience(button) {
         ctx=new AudioContext()
         output=ctx.createGain()
         output.gain.value=0
-        output.connect(ctx.destination)
+        speaker=streamOutput(ctx,output)
+        if(!speaker)output.connect(ctx.destination)
         music=volumeControl(ctx,'music',output)
         nature=volumeControl(ctx,'nature',output)
         ctx.addEventListener('statechange',()=>{
