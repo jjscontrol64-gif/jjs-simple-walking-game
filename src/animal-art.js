@@ -243,6 +243,7 @@ add('bluebird.',bluebird,birdFrames)
 add('tit.',tit,birdFrames)
 butterflies.forEach((palette,i)=>add('butterfly'+i+'.',palette,butterflyFrames))
 
+export const drawing=name=>pictures[frames[name]]
 export const atlasRows=Math.ceil(pictures.length/cell.columns)
 
 // Centre each drawing in its cell and stand it on the bottom edge.

@@ -13,6 +13,9 @@ import {animalView} from './animal-view.js'
 import {meadowRenderer} from './lighting.js'
 import {originalRenderer} from './original.js'
 import {skyKeeper,lookFor} from './sky.js'
+import {fireflies,isOut} from './weather.js'
+import {meeting} from './journal.js'
+import {journal} from './journal-view.js'
 import {windAt,travelerWind} from './wind.js'
 import {angle,distance,footLine,follow,focusDistance,footVolume} from './camera.js'
 
@@ -26,7 +29,7 @@ let finger=null,dx=0,ds=0
 function stop(){
   finger=null;dx=ds=0;keys.clear();stick.hidden=true
 }
-function controls(){
+function controls(book){
   canvas.onpointerdown=e=>{
     if(finger || e.button!==0 || !e.isPrimary)return
     canvas.setPointerCapture(e.pointerId)
@@ -46,7 +49,7 @@ function controls(){
     if(finger?.id===e.pointerId){finger=null;dx=ds=0;stick.hidden=true}
   }
   window.onkeydown=e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+    if(book.open||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
     if(e.target.type==='range' && e.code.startsWith('Arrow'))return
     if(/^(Key[WASD]|Arrow(Left|Right|Down|Up))$/.test(e.code)){
       e.preventDefault();keys.add(e.code)
@@ -76,11 +79,15 @@ async function run(){
   const view=createView(renderer,scene,camera,uniforms)
   // Coming back after a while counts as a new visit, since phones keep the tab open.
   const visit=skyKeeper()
-  let sky,left=0
+  const book=journal(stop),swarm=fireflies()
+  let sky,left=0,strolled=0,around
   function arrive(){
     sky=visit()
-    view.show(lookFor(sky.phase,sky.rain))
+    const look=lookFor(sky.phase,sky.rain)
+    view.show(look)
     life.settle(sky.phase,sky.rain)
+    strolled=0
+    around={life,sky,flies:look.fireflies[0]?swarm.filter(o=>isOut(o,look.fireflies[0])):[]}
   }
   arrive()
   document.addEventListener('visibilitychange',()=>{
@@ -94,7 +101,7 @@ async function run(){
     window.readAnimals=()=>Object.fromEntries(['butterflies','birds','rabbits'].map(kind=>
       [kind,life[kind].map(({x,s,lift,state,shown,asleep})=>({x,s,lift,state,shown:shown&&!asleep}))]))
   }
-  controls()
+  controls(book)
   camera.rotation.x=-angle
   function resize(){
     stop()
@@ -127,6 +134,8 @@ async function run(){
     drawPerson(p,pose.frame)
     life.update(p,dt,uniforms.time.value)
     drawAnimals()
+    strolled+=walked
+    book.record(meeting(around,p,strolled))
     const ground=height(p.x,p.s)
     camY+=(ground-camY)*(1-Math.exp(-dt*6))
     offset=follow(offset,p.s-oldS)

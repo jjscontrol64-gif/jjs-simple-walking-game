@@ -87,7 +87,7 @@ function butterflies({flowers},rand){
     let flower=nearest(patch.filter(o=>!taken.has(o)),hx,hs)
     taken.add(flower)
     const kind='butterfly'+i%3+'.'
-    const actor={...bloom(flower,0),flip:1,frame:0,shadow:.5,shown:true,state:'rest'}
+    const actor={kind:kind.slice(0,-1),...bloom(flower,0),flip:1,frame:0,shadow:.5,shown:true,state:'rest'}
     const phase=rand()*10,turn=rand()<.5?-1:1
     let vx=0,vs=0,vl=0,angle=0,until=between(rule.outing)*rand(),radius=1.2,delay=0
     function leave(){
@@ -179,7 +179,7 @@ function birds({oak,rigid},rand){
 
   const flock=perches.map(perch=>{
     const {kind,group}=perch
-    const actor={x:perch.x,s:perch.s,lift:perch.lift,flip:rand()<.5?-1:1,frame:0,
+    const actor={kind:kind.slice(0,-1),x:perch.x,s:perch.s,lift:perch.lift,flip:rand()<.5?-1:1,frame:0,
       shadow:perch.ground?1:0,shown:true,state:'perch',group}
     const phase=rand()*9,hurry=.04+rand()*.34
     let timer=0,back=0,vx=0,vs=0,from
@@ -248,7 +248,7 @@ function rabbits(garden,rand){
   const colony=rabbitHomes.map(([x,s])=>{
     let node=nodes.reduce((best,o)=>
       Math.hypot(o.hide.x-x,o.hide.s-s)<Math.hypot(best.hide.x-x,best.hide.s-s)?o:best)
-    const actor={...node.hide,lift:0,flip:1,frame:0,shadow:1.25,shown:false,state:'hidden'}
+    const actor={kind:'rabbit',...node.hide,lift:0,flip:1,frame:0,shadow:1.25,shown:false,state:'hidden'}
     const phase=rand()*8
     let ready=0,goal,pace=0,travel=0
     actor.bush=()=>node

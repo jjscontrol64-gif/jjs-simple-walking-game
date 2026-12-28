@@ -42,7 +42,7 @@ try {
   const position=()=>page.evaluate(()=>window.readTraveler())
   const assertPlayScreen=async()=>{
     assert.equal(await page.locator('#compare,#looks,#fold,#fps,#light').count(),0)
-    assert.equal(await page.locator('button:visible').count(),await page.locator('#adjust').isVisible()?2:1)
+    assert.equal(await page.locator('button:visible').count(),await page.locator('#adjust').isVisible()?3:2)
     assert.equal(await page.locator('#sound').isVisible(),true)
   }
   const stopped=async()=>{
@@ -194,6 +194,43 @@ try {
   await page.waitForFunction(()=>window.readAnimals().birds[0].state==='fly',null,{timeout:20000})
   await page.keyboard.up('w')
   await stopped()
+  // The bird, and the afternoon itself after a few metres, are now in the journal.
+  const recorded=()=>page.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('meadow.journal'))||{}))
+  const book=page.locator('#book'),known=page.locator('#pages button:not([aria-label^=아직])')
+  assert.ok((await recorded()).includes('bluebird')&&(await recorded()).includes('day'))
+  assert.equal(await page.locator('#journal.fresh').count(),1)
+  await page.locator('#journal').tap()
+  assert.equal(await page.locator('#pages button').count(),12)
+  assert.equal(await known.count(),(await recorded()).length)
+  assert.equal(await page.locator('#page-count').innerText(),(await recorded()).length+' / 12')
+  // Walking keys do nothing while reading, nor does a drag across the page.
+  const reading=await position()
+  await page.keyboard.down('s')
+  await page.waitForTimeout(200)
+  await page.keyboard.up('s')
+  await touch('touchStart',[160,300])
+  await touch('touchMove',[160,220])
+  await touch('touchEnd')
+  await stopped()
+  assert.deepEqual(await position(),reading)
+  await page.locator('#pages button[aria-label^=아직]').first().tap()
+  assert.equal(await page.locator('#page-name').innerText(),'아직 만나지 못했어요')
+  assert.equal(await page.locator('#page-date').innerText(),'')
+  await page.keyboard.press('Escape')
+  await book.waitFor({state:'hidden'})
+  await page.locator('#journal:not(.fresh)').waitFor({timeout:3000})
+  await page.locator('#journal').tap()
+  await page.locator('#close-book').tap()
+  await book.waitFor({state:'hidden'})
+  await page.locator('#journal').tap()
+  await page.touchscreen.tap(4,320)
+  await book.waitFor({state:'hidden'})
+  const pages=await recorded()
+  await page.reload()
+  await page.locator('#status').waitFor({state:'hidden'})
+  await page.locator('#journal').tap()
+  assert.equal(await known.count(),pages.length)
+  await page.locator('#close-book').tap()
   // Every look draws without errors. The hash alone does not reload the page.
   const open=async hash=>{
     url.hash=hash
@@ -234,7 +271,7 @@ try {
   await page.locator('#status').waitFor({state:'hidden'})
   await assertPlayScreen()
   assert.deepEqual(errors,[])
-  console.log('PASS:',url.host || 'local HTML','eight directions, multi-touch, release, cancel, resize, WASD, arrows, blur, BGM playback, mix, mute, resume, animals, sky and weather, repeat visits, restart and WebGL compilation')
+  console.log('PASS:',url.host || 'local HTML','eight directions, multi-touch, release, cancel, resize, WASD, arrows, blur, BGM playback, mix, mute, resume, animals, journal, sky and weather, repeat visits, restart and WebGL compilation')
 } finally {
   await browser.close()
 }

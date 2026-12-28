@@ -10,12 +10,11 @@ const covered=`
   bool covered(){return gl_FragCoord.z>texture2D(zMap,gl_FragCoord.xy/screen).r;}
 `
 
-function swarm({time,player,pixels},shared){
-  const rand=random(409),xyz=[],meta=[]
-  const add=(x,s)=>{
-    xyz.push(x,Math.max(waterLevel,height(x,s))+.35+rand()*1.15,-s)
-    meta.push(rand()*50,.55+.45*rand())
-  }
+// The spot each firefly drifts around. The journal looks here as well.
+export function fireflies(){
+  const rand=random(409),list=[]
+  const add=(x,s)=>list.push({x,s,y:Math.max(waterLevel,height(x,s))+.35+rand()*1.15,
+    phase:rand()*50,size:.55+.45*rand()})
   for(let i=0;i<130;i++)add(rand()*27-20,rand()*33-12)
   // They gather along the brook, in the flowers and under the oak.
   for(let i=0;i<56;i++){
@@ -25,9 +24,16 @@ function swarm({time,player,pixels},shared){
   for(const [cx,cs,r,n] of [[-6,4,3,22],[.4,8,2.6,16],[.3,-4,2.2,9]]){
     for(let i=0;i<n;i++)add(cx+(rand()*2-1)*r,cs+(rand()*2-1)*r)
   }
+  return list
+}
+// Fewer come out when it rains. Mirrors the step() in the shader below.
+export const isOut=(fly,amount)=>fly.phase*7.31%1<=amount
+
+function swarm({time,player,pixels},shared){
+  const list=fireflies()
   const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
-  geo.setAttribute('meta',new T.Float32BufferAttribute(meta,2))
+  geo.setAttribute('position',new T.Float32BufferAttribute(list.flatMap(o=>[o.x,o.y,-o.s]),3))
+  geo.setAttribute('meta',new T.Float32BufferAttribute(list.flatMap(o=>[o.phase,o.size]),2))
   const obj=new T.Points(geo,new T.ShaderMaterial({
     uniforms:{...shared,time,player,pixels},
     transparent:true,depthTest:false,depthWrite:false,blending:T.AdditiveBlending,
