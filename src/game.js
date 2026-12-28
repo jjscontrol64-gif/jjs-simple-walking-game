@@ -12,6 +12,7 @@ import {meadowLife} from './animals.js'
 import {animalView} from './animal-view.js'
 import {meadowRenderer} from './lighting.js'
 import {originalRenderer} from './original.js'
+import {skyKeeper,lookFor} from './sky.js'
 import {windAt,travelerWind} from './wind.js'
 import {angle,distance,footLine,follow,focusDistance,footVolume} from './camera.js'
 
@@ -61,7 +62,7 @@ async function run(){
   const fov=2*Math.atan(settings.viewHeight/(2*distance))*180/Math.PI
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(fov,1,1,110)
   const uniforms={time:{value:0},player:{value:new T.Vector2()},pixels:{value:1},sun:{value:new T.Vector4()},
-    windPose:{value:new T.Vector3()}}
+    windPose:{value:new T.Vector3()},mistTint:{value:new T.Vector4()},motes:{value:new T.Vector4()}}
   const respond=travelerWind()
   const audio=ambience(document.querySelector('#sound'))
   const drawPerson=await traveler(scene,uniforms)
@@ -73,11 +74,25 @@ async function run(){
   air(scene,uniforms)
   const createView=ORIGINAL_VIEW ? originalRenderer : meadowRenderer
   const view=createView(renderer,scene,camera,uniforms)
-  if(location.hash==='#debug'){
+  // Coming back after a while counts as a new visit, since phones keep the tab open.
+  const visit=skyKeeper()
+  let sky,left=0
+  function arrive(){
+    sky=visit()
+    view.show(lookFor(sky.phase,sky.rain))
+    life.settle(sky.phase,sky.rain)
+  }
+  arrive()
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)left=Date.now()
+    else if(left && Date.now()-left>10*60000)arrive()
+  })
+  if(/\bdebug\b/.test(location.hash)){
+    window.readSky=()=>({...sky})
     window.readTraveler=()=>({...p})
     window.readPose=()=>uniforms.pose.value.toArray()
     window.readAnimals=()=>Object.fromEntries(['butterflies','birds','rabbits'].map(kind=>
-      [kind,life[kind].map(({x,s,lift,state,shown})=>({x,s,lift,state,shown}))]))
+      [kind,life[kind].map(({x,s,lift,state,shown,asleep})=>({x,s,lift,state,shown:shown&&!asleep}))]))
   }
   controls()
   camera.rotation.x=-angle
@@ -116,7 +131,7 @@ async function run(){
     camY+=(ground-camY)*(1-Math.exp(-dt*6))
     offset=follow(offset,p.s-oldS)
     const center=p.s-offset,depth=focusDistance(offset,camY-ground)
-    audio(p,uniforms.time.value,pose.step,wind,footVolume(depth))
+    audio(p,uniforms.time.value,pose.step,wind,footVolume(depth),Number(sky.rain))
     camera.position.set(p.x,camY+Math.sin(angle)*distance,-center+Math.cos(angle)*distance)
     showTerrain(center)
     view.render(depth,camY,center)

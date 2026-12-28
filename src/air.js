@@ -1,9 +1,9 @@
 import * as T from 'three'
-import {height,random,bank,streamWidth} from './world.js'
+import {height,random,bank,streamWidth,pathDistance,riverDistance} from './world.js'
 import {windGLSL} from './wind.js'
 import {distance} from './camera.js'
 
-// A single point batch for pollen, airborne petals, and glints on the water.
+// A single point batch for pollen, airborne petals, and glints on water and dew.
 export function air(scene,uniforms){
   const rand=random(662),xyz=[],meta=[]
   function add(x,y,s,kind){
@@ -27,6 +27,11 @@ export function air(scene,uniforms){
     const s=rand()*31-11,x=bank(s)+.28+rand()*(streamWidth(s)-.56)
     add(x,-.4,s,2)
   }
+  // Dew on the grass, seen only in the morning.
+  for(let i=0;i<420;i++){
+    const x=rand()*30-21,s=rand()*34-13
+    if(pathDistance(x,s)>.8 && riverDistance(x,s)>.5)add(x,height(x,s)+.08+rand()*.2,s,3)
+  }
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
   geo.setAttribute('meta',new T.Float32BufferAttribute(meta,2))
@@ -34,6 +39,7 @@ export function air(scene,uniforms){
     uniforms,transparent:true,depthWrite:false,
     vertexShader:windGLSL+`
       uniform float pixels;
+      uniform vec4 motes;
       attribute vec2 meta;
       varying float alpha,kind;
       void main(){
@@ -57,12 +63,18 @@ export function air(scene,uniforms){
           p.y+=amount*(.85+.38*sin(phase*4.));
           p.z+=progress*.45;
           size=.08+.05*abs(sin(phase*3.));
+        }else if(kind>2.5){
+          alpha=pow(.5+.5*sin(phase*1.1),9.);
+          size=.13*alpha+.02;
         }else{
           alpha=pow(.5+.5*sin(phase*3.3),16.-amount*11.);
           size=.18*alpha+.02;
         }
+        float shown=kind<.5?motes.x:(kind<1.5?motes.y:(kind<2.5?motes.z:motes.w));
+        alpha=min(1.,alpha*shown);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
         gl_PointSize=max(1.,pixels*size*${distance.toFixed(1)}/gl_Position.w);
+        if(shown==0.)gl_Position=vec4(2.,2.,2.,1.);
       }`,
     fragmentShader:`
       varying float alpha,kind;

@@ -90,7 +90,7 @@ export function animalView(scene,uniforms,actors){
   return ()=>{
     actors.forEach((a,i)=>{
       root.setXYZW(i,a.x,height(a.x,a.s)+.015,-a.s,a.lift)
-      picture.setXYZW(i,a.frame,a.shown?a.flip:0,1-.24*shade(a.x,a.s),a.shadow)
+      picture.setXYZW(i,a.frame,a.shown&&!a.asleep?a.flip:0,1-.24*shade(a.x,a.s),a.shadow)
     })
     root.needsUpdate=picture.needsUpdate=true
   }

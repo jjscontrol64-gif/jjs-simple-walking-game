@@ -332,7 +332,13 @@ export function meadowLife(garden,seed=481){
   const rand=random(seed)
   const life={butterflies:butterflies(garden,rand),birds:birds(garden,rand),rabbits:rabbits(garden,rand)}
   const actors=[...life.butterflies,...life.birds,...life.rabbits]
-  return {...life,actors,update(p,dt,time){
-    for(const actor of actors)actor.update(p,dt,time)
-  }}
+  return {...life,actors,
+    // Butterflies and birds sleep out of sight at night. Butterflies also avoid rain.
+    settle(phase,rain){
+      for(const actor of life.birds)actor.asleep=phase==='night'
+      for(const actor of life.butterflies)actor.asleep=rain||phase==='night'
+    },
+    update(p,dt,time){
+      for(const actor of actors)if(!actor.asleep)actor.update(p,dt,time)
+    }}
 }

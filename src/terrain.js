@@ -6,8 +6,9 @@ import {travelerGLSL} from './traveler-wind.js'
 import {windGLSL} from './wind.js'
 
 export const mist = `
+uniform vec4 mistTint;
 vec3 mist(vec3 c,float depth){
-  return mix(c,vec3(.83,.89,.76),smoothstep(${(distance+7).toFixed(1)},${(distance+25).toFixed(1)},depth)*.66);
+  return mix(c,mistTint.rgb,smoothstep(${(distance+7).toFixed(1)},${(distance+25).toFixed(1)},depth)*mistTint.a);
 }
 `
 export function terrain(scene,uniforms) {

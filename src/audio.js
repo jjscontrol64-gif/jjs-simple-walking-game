@@ -150,11 +150,14 @@ export function ambience(button) {
       button.setAttribute('aria-label',button.title)
     } catch {unavailable()}
   })
-  return (p,t,step,amount,stepGain)=>{
+  let rain
+  return (p,t,step,amount,stepGain,raining)=>{
     if(!active||away||!water||ctx.state!=='running')return
     const now=ctx.currentTime
     wind.setTargetAtTime(.042+.074*amount,now,.10)
     rustle.setTargetAtTime(.033*amount*amount,now,.18)
+    if(raining)rain??=layer(3600,true)
+    rain?.setTargetAtTime(raining*.05,now,.4)
     water.setTargetAtTime(.105*clamp(1-(bank(p.s)-p.x)/6)**2*(1+.12*Math.sin(t*4.1)),now,.21)
     if(step){
       const onPath=pathDistance(p.x,p.s)<.85

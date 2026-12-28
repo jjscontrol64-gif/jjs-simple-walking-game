@@ -51,7 +51,8 @@ try {
     assert.deepEqual(await position(),before)
   }
   const url=new URL(process.argv[2] || pathToFileURL('index.html'))
-  url.hash='debug'
+  // Animal checks need daylight. The visits themselves are tested at the end.
+  url.hash='debug-day'
   const response=await page.goto(url.href)
   if(url.protocol!=='file:'){
     assert.equal(response.status(),200)
@@ -193,13 +194,47 @@ try {
   await page.waitForFunction(()=>window.readAnimals().birds[0].state==='fly',null,{timeout:20000})
   await page.keyboard.up('w')
   await stopped()
+  // Every look draws without errors. The hash alone does not reload the page.
+  const open=async hash=>{
+    url.hash=hash
+    await page.goto('about:blank')
+    await page.goto(url.href)
+    await page.locator('#status').waitFor({state:'hidden'})
+    return page.evaluate(()=>window.readSky?.())
+  }
+  for(const phase of ['dawn','day','dusk','night'])for(const rain of [false,true]){
+    assert.deepEqual(await open('debug-'+phase+(rain?'-rain':'')),{phase,rain})
+  }
+  const birds=await animals()
+  assert.ok(birds.birds.every(o=>!o.shown)&&birds.butterflies.every(o=>!o.shown))
+  // Reviewing a scene leaves no trace. Real visits are remembered and differ.
+  assert.equal(await page.evaluate(()=>localStorage.getItem('meadow.visits')),null)
+  const first=await open('debug'),second=await open('debug')
+  assert.equal(first.rain,false)
+  assert.notEqual(second.phase,first.phase)
+  // A tab left open for a while greets its owner with another scene.
+  const away=minutes=>page.evaluate(async minutes=>{
+    const now=Date.now
+    const turn=hidden=>{
+      Object.defineProperty(document,'hidden',{configurable:true,value:hidden})
+      document.dispatchEvent(new Event('visibilitychange'))
+    }
+    turn(true)
+    Date.now=()=>now()+minutes*60000
+    turn(false)
+    Date.now=now
+    delete document.hidden
+    return window.readSky()
+  },minutes)
+  assert.deepEqual(await away(2),second)
+  assert.notEqual((await away(30)).phase,second.phase)
   url.hash='bc'
   await page.goto(url.href)
   await page.reload()
   await page.locator('#status').waitFor({state:'hidden'})
   await assertPlayScreen()
   assert.deepEqual(errors,[])
-  console.log('PASS:',url.host || 'local HTML','eight directions, multi-touch, release, cancel, resize, WASD, arrows, blur, BGM playback, mix, mute, resume, animals, restart and WebGL compilation')
+  console.log('PASS:',url.host || 'local HTML','eight directions, multi-touch, release, cancel, resize, WASD, arrows, blur, BGM playback, mix, mute, resume, animals, sky and weather, repeat visits, restart and WebGL compilation')
 } finally {
   await browser.close()
 }
