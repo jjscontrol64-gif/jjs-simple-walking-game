@@ -3,6 +3,7 @@ import {pathToFileURL} from 'node:url'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {start as spawn} from '../src/framing.js'
+import {pieces,pieceFor} from '../src/music.js'
 
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
 try {
@@ -96,7 +97,7 @@ try {
   }
   if(url.protocol!=='file:'){
     assert.equal(tracks.length,1)
-    assert.ok((await tracks[0].body()).equals(readFileSync('assets/sunlit-dungeon-path.mp3')))
+    assert.ok((await tracks[0].body()).equals(readFileSync(pieces.day.file)))
   }
   assert.equal(await page.locator('#music').inputValue(),'12')
   assert.equal(await page.locator('#nature').inputValue(),'100')
@@ -265,13 +266,48 @@ try {
   },minutes)
   assert.deepEqual(await away(2),second)
   assert.notEqual((await away(30)).phase,second.phase)
+  // Each scene plays its own piece, and only that one is downloaded.
+  const heard=async scene=>{
+    await page.waitForFunction(name=>document.querySelector('#track-name span').textContent===name,pieces[scene].name,{timeout:20000})
+    assert.ok(Math.abs(await page.evaluate(()=>musicSource.loopStart)-pieces[scene].overlap)<.001)
+    return page.evaluate(()=>musicSource.buffer.duration)
+  }
+  const lengths=new Set()
+  for(const scene of ['dawn','day','dusk','night','rain','night-rain']){
+    tracks.length=0
+    await open('debug-'+scene)
+    assert.equal(tracks.length,0)
+    await page.locator('#sound').tap()
+    lengths.add(await heard(scene==='night-rain'?'rain':scene))
+    if(url.protocol!=='file:'){
+      const {file}=pieces[scene==='night-rain'?'rain':scene]
+      assert.equal(tracks.length,1)
+      assert.ok((await tracks[0].body()).equals(readFileSync(file)))
+    }
+  }
+  assert.equal(lengths.size,Object.keys(pieces).length)
+  // A new visit with the sound still on stops the old piece and starts another.
+  const scene=pieceFor(await open('debug'))
+  await page.locator('#sound').tap()
+  await heard(scene)
+  await page.evaluate(()=>{window.oldSource=musicSource;oldSource.onended=()=>{window.oldEnded=true}})
+  const starts=await page.evaluate(()=>musicStarts)
+  await away(2)
+  await audioReady()
+  assert.equal(await page.evaluate(()=>musicStarts),starts)
+  const next=pieceFor(await away(30))
+  assert.notEqual(next,scene)
+  await heard(next)
+  await page.waitForFunction(()=>window.oldEnded)
+  await audioReady()
+  assert.equal(await page.evaluate(()=>musicStarts),starts+1)
   url.hash='bc'
   await page.goto(url.href)
   await page.reload()
   await page.locator('#status').waitFor({state:'hidden'})
   await assertPlayScreen()
   assert.deepEqual(errors,[])
-  console.log('PASS:',url.host || 'local HTML','eight directions, multi-touch, release, cancel, resize, WASD, arrows, blur, BGM playback, mix, mute, resume, animals, journal, sky and weather, repeat visits, restart and WebGL compilation')
+  console.log('PASS:',url.host || 'local HTML','eight directions, multi-touch, release, cancel, resize, WASD, arrows, blur, BGM playback, a piece for every scene, mix, mute, resume, animals, journal, sky and weather, repeat visits, restart and WebGL compilation')
 } finally {
   await browser.close()
 }

@@ -18,6 +18,10 @@ const study={
           : ${JSON.stringify(tracking)}
       `
     }))
+    // The study carries the afternoon piece only.
+    builder.onLoad({filter:/[\\/]src[\\/]music\.js$/},async({path})=>({
+      contents:(await read(path)).replace(/(pieceFor=).*/,"$1()=>'day'")
+    }))
   }
 }
 const {outputFiles}=await build({
@@ -28,7 +32,7 @@ const template=await read('src/page.html')
 const license=await read('node_modules/three/LICENSE')
 const audio=(await readFile('assets/sunlit-dungeon-path.mp3')).toString('base64')
 const html=template.replace(/<title>.*?<\/title>/,'<title>루네의 산책 · 카메라 비교</title>')
-  .replace('<!-- music -->',()=>`<script id="track" type="text/plain">data:audio/mpeg;base64,${audio}</script>`)
+  .replace('<!-- music -->',()=>`<script id="track-day" type="text/plain">data:audio/mpeg;base64,${audio}</script>`)
   .replace('<!-- bundle -->',()=>`<!-- Three.js\n${license}-->\n<script>${outputFiles[0].text.replaceAll('</script','<\\/script')}</script>`)
 await mkdir(folder,{recursive:true})
 await writeFile(folder+'/study.html',html)

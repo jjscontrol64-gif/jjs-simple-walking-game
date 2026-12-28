@@ -6,6 +6,7 @@ import {garden} from './garden.js'
 import {traveler} from './traveler.js'
 import {facingFor,walkingMotion} from './traveler-animation.js'
 import {ambience} from './audio.js'
+import {pieceFor} from './music.js'
 import {air} from './air.js'
 import {walkingEffects} from './walking-effects.js'
 import {meadowLife} from './animals.js'
@@ -86,6 +87,7 @@ async function run(){
     const look=lookFor(sky.phase,sky.rain)
     view.show(look)
     life.settle(sky.phase,sky.rain)
+    audio.choose(pieceFor(sky))
     strolled=0
     around={life,sky,flies:look.fireflies[0]?swarm.filter(o=>isOut(o,look.fireflies[0])):[]}
   }
@@ -140,7 +142,7 @@ async function run(){
     camY+=(ground-camY)*(1-Math.exp(-dt*6))
     offset=follow(offset,p.s-oldS)
     const center=p.s-offset,depth=focusDistance(offset,camY-ground)
-    audio(p,uniforms.time.value,pose.step,wind,footVolume(depth),Number(sky.rain))
+    audio.update(p,uniforms.time.value,pose.step,wind,footVolume(depth),Number(sky.rain))
     camera.position.set(p.x,camY+Math.sin(angle)*distance,-center+Math.cos(angle)*distance)
     showTerrain(center)
     view.render(depth,camY,center)

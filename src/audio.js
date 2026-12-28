@@ -1,6 +1,6 @@
 import {clamp,bank,pathDistance} from './world.js'
 
-import {playMusic} from './music.js'
+import {pieces,loadMusic} from './music.js'
 
 function volumeControl(ctx,id,output){
   const slider=document.getElementById(id)
@@ -25,7 +25,8 @@ function volumeControl(ctx,id,output){
 export function ambience(button) {
   const adjust=document.querySelector('#adjust'),mix=document.querySelector('#mix')
   const caption=document.querySelector('#track-name span')
-  let ctx,buffer,water,wind,rustle,music,nature,active=false,started=false
+  let ctx,buffer,water,wind,rustle,music,nature,active=false
+  let wanted='day',playing,source,request=0
   let output,timer,away=false,revision=0
   function fade(target,seconds){
     const gain=output.gain,now=ctx.currentTime
@@ -92,15 +93,33 @@ export function ambience(button) {
     if(e.key==='Escape' && !mix.hidden){panel(false);adjust.focus()}
   })
   function startMusic(){
-    if(started)return
-    started=true
+    if(playing===wanted)return
+    playing=wanted
+    const ticket=++request,piece=pieces[wanted]
     caption.textContent='음악을 불러오는 중…'
-    playMusic(ctx,music,document.querySelector('#track').textContent).then(()=>{
-      caption.textContent='Sunlit Dungeon Path'
+    loadMusic(ctx,document.getElementById('track-'+wanted).textContent,piece).then(loaded=>{
+      if(ticket!==request)return
+      source=loaded
+      source.connect(music)
+      source.start()
+      caption.textContent=piece.name
     }).catch(()=>{
-      started=false
+      if(ticket!==request)return
+      playing=null
       caption.textContent='음악을 불러오지 못했어요. 소리를 다시 켜 주세요.'
     })
+  }
+  // A new visit can bring another piece. It loads once the sound is on.
+  function choose(scene){
+    wanted=scene
+    if(playing===wanted)return
+    request++
+    playing=null
+    source?.stop()
+    source?.disconnect()
+    source=null
+    caption.textContent=pieces[wanted].name
+    if(active && !away && ctx.state==='running')startMusic()
   }
   function layer(frequency,loop){
     const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),vol=ctx.createGain()
@@ -151,7 +170,7 @@ export function ambience(button) {
     } catch {unavailable()}
   })
   let rain
-  return (p,t,step,amount,stepGain,raining)=>{
+  function update(p,t,step,amount,stepGain,raining){
     if(!active||away||!water||ctx.state!=='running')return
     const now=ctx.currentTime
     wind.setTargetAtTime(.042+.074*amount,now,.10)
@@ -167,4 +186,5 @@ export function ambience(button) {
       sound.exponentialRampToValueAtTime(.001,now+.14)
     }
   }
+  return {choose,update}
 }
