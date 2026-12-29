@@ -4,7 +4,7 @@
 
 휴대폰에서는 위 링크나 QR코드로 게임을 열 수 있습니다. PC에서는 [index.html](index.html)을 Chrome이나 Edge로 열면 인터넷 연결 없이도 플레이할 수 있습니다. WebGL 2를 지원하는 브라우저가 필요합니다.
 
-코드는 MIT, 그림과 문서는 CC BY 4.0으로 재사용할 수 있습니다. 배경음악과 초기 시안의 주황 머리 여행자는 제외됩니다. 자세한 범위는 [LICENSE](LICENSE)에, Three.js와 Suno 음악의 조건은 [외부 자료 고지](THIRD_PARTY_NOTICES.md)에 있습니다.
+코드는 MIT, 그림과 문서는 CC BY 4.0으로 재사용할 수 있습니다. 배경음악은 제외됩니다. 자세한 범위는 [LICENSE](LICENSE)에, Three.js와 Suno 음악의 조건은 [외부 자료 고지](THIRD_PARTY_NOTICES.md)에 있습니다.
 
 ## 걷기 비교
 

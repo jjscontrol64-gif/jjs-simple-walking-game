@@ -2,13 +2,12 @@
 
 이 저장소에는 라이선스가 다른 자료가 함께 있습니다.
 
-  1. 코드             MIT
-  2. 그림과 문서      CC BY 4.0
-  3. 음악             재사용 허락 없음 (Suno 약관 적용)
-  4. 주황 머리 여행자 재사용 허락 없음 (참고 이미지의 출처 미확인)
-  5. Three.js         MIT (THIRD_PARTY_NOTICES.md)
+  1. 코드         MIT
+  2. 그림과 문서  CC BY 4.0
+  3. 음악         재사용 허락 없음 (Suno 약관 적용)
+  4. Three.js     MIT (THIRD_PARTY_NOTICES.md)
 
-3번과 4번은 1번과 2번보다 우선합니다. 한 파일에 여러 자료가 섞여 있으면
+3번은 1번과 2번보다 우선합니다. 한 파일에 여러 자료가 섞여 있으면
 자료마다 해당하는 조건이 적용됩니다. 예를 들어 index.html과
 docs/camera/study.html에는 음악이 들어 있으므로, 파일을 통째로 다시
 배포하려면 음악을 빼거나 Suno 약관을 따라야 합니다.
@@ -45,8 +44,8 @@ SOFTWARE.
 
 2. 그림과 문서 — CC BY 4.0
 
-루네를 비롯한 캐릭터 그림(assets/lune*.png, docs/human-cast/,
-docs/lune-walk/), 게임 화면 이미지와 영상, 기획서와 README 등의 문서입니다.
+루네와 여행자를 비롯한 캐릭터 그림, 게임 화면 이미지와 영상, 기획서와
+README 등의 문서입니다.
 출처를 밝히고 변경한 부분을 표시하면 상업적으로도 사용할 수 있습니다.
 
   Copyright (c) 2026 jjscontrol64-gif
@@ -71,25 +70,9 @@ Suno 무료 플랜으로 만들었으며, Suno 안내에 따르면 곡은 Suno�
 주지 않습니다. 자세한 내용은 THIRD_PARTY_NOTICES.md를 참조하세요.
 
 
-4. 주황 머리 여행자 — 재사용 허락 없음
-
-초기 시안의 캐릭터입니다. 제작할 때 참고한 이미지의 출처와 이용 조건을
-확인하지 못해 허용 범위에서 제외합니다. 다음 파일의 캐릭터 그림이
-해당합니다.
-
-  traveler_*.png
-  assets/traveler-*
-  docs/traveler-variants/
-  docs/meadow-preview.png, docs/meadow-wind.webp
-  docs/looks-preview.png, docs/looks-bc.png
-  src/page.html과 빌드된 HTML의 브라우저 탭 아이콘
-
-
 Summary in English
 
   Code: MIT. Artwork and documents: CC BY 4.0.
   NOT licensed for reuse: the music (made on Suno's free plan, subject to
-  Suno's terms) and the orange-haired traveler character listed in section 4
-  (origin of its reference image unverified). These exclusions take
-  precedence, including where such material is embedded in HTML files.
+  Suno's terms), including where it is embedded in HTML files.
   Three.js is MIT licensed by its authors; see THIRD_PARTY_NOTICES.md.
