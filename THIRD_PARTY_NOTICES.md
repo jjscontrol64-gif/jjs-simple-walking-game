@@ -1,4 +1,6 @@
-# 외부 라이브러리 고지
+# 외부 자료 고지
+
+## Three.js
 
 게임 실행 파일에 포함된 [Three.js 0.180.0](https://github.com/mrdoob/three.js/blob/r180/LICENSE)에 다음 MIT 라이선스가 적용됩니다.
 
@@ -25,3 +27,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
+
+## 배경음악
+
+`assets/sunlit-dungeon-path*.mp3` 다섯 곡은 [Suno](https://suno.com) 무료 플랜으로 만들었습니다. 곡별 원본 링크와 프롬프트는 [배경음악과 제작 프롬프트](docs/MUSIC.md)에 있습니다.
+
+Suno 안내에 따르면 무료 플랜으로 만든 곡은 [Suno가 소유하며](https://help.suno.com/en/articles/2416769) [비상업적 용도로만 사용할 수 있습니다](https://help.suno.com/en/articles/9601601). 이 저장소의 MIT와 CC BY 4.0은 음악에 적용되지 않습니다. 게임을 상업적으로 이용하려면 음악을 빼거나 바꿔야 합니다.

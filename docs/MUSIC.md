@@ -2,6 +2,8 @@
 
 다섯 곡 모두 [Suno](https://suno.com)로 만들었습니다. 곡 제목은 전부 `Sunlit Dungeon Path`이고, 풍경에 맞춰 파일 이름을 나눴습니다.
 
+모두 무료 플랜으로 만들어 저장소의 재사용 허용 범위에 들어가지 않습니다. 이용 조건은 [외부 자료 고지](../THIRD_PARTY_NOTICES.md#배경음악)에 있습니다.
+
 | 풍경 | 파일 | 길이 | 만든 날 | 원본 |
 |---|---|---|---|---|
 | 살구빛 오후 (첫 배경음악) | `assets/sunlit-dungeon-path.mp3` | 2분 47초 | 2026-12-23 | [Suno](https://suno.com/song/4c5efc66-8d1c-4fc4-8300-886c62960a83) |
